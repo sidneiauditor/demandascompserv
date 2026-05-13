@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SigComp v2 — Compras Públicas · Lei 14.133/2021</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --verde: #1a6b3c;
+  --verde2: #2d9b5a;
+  --verde-bg: #e8f5ee;
+  --amarelo: #f5a623;
+  --amarelo-bg: #fff8ec;
+  --azul: #1c4e80;
+  --azul-bg: #e8f0fb;
+  --cinza-bg: #f4f3ef;
+  --card: #ffffff;
+  --borda: #ddd9d0;
+  --txt-muted: #6b6860;
+  --preto: #1a1917;
+  --danger: #c0392b;
+  --danger-bg: #fdecea;
+  --info: #0d6efd;
+  --info-bg: #e7f1ff;
+  --radius: 5px;
+  --radius-lg: 10px;
+  --shadow: 0 2px 14px rgba(0,0,0,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Sora',sans-serif;background:var(--cinza-bg);color:var(--preto);font-size:14px;min-height:100vh;}
+
+/* ── HEADER ─────────────────────────────── */
+header{background:var(--verde);color:#fff;height:60px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(0,0,0,.2);}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;}
+.logo-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;}
+.badge-lei{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;}
+.header-right{display:flex;align-items:center;gap:12px;font-size:12px;}
+
+/* ── SETUP BANNER ───────────────────────── */
+#setup-banner{background:linear-gradient(135deg,#fff8ec,#fff3d0);border-bottom:2px solid #f5c842;padding:12px 2rem;display:flex;align-items:flex-start;gap:14px;}
+#setup-banner.hidden{display:none;}
+.setup-icon{font-size:22px;color:#b7860b;flex-shrink:0;margin-top:2px;}
+.setup-content h3{font-size:13px;font-weight:700;color:#7a5a00;margin-bottom:6px;}
+.setup-content p{font-size:12px;color:#8a6800;line-height:1.6;}
+.setup-inputs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;}
+.setup-inputs input{padding:7px 11px;border:1.5px solid #f5c842;border-radius:var(--radius);font-size:12px;font-family:'Sora',sans-serif;width:380px;background:#fffef0;}
+.setup-inputs input:focus{outline:none;border-color:var(--amarelo);box-shadow:0 0 0 3px rgba(245,166,35,.15);}
+.btn-setup{padding:7px 16px;background:var(--amarelo);color:#fff;border:none;border-radius:var(--radius);font-family:'Sora',sans-serif;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;}
+.btn-setup:hover{background:#d48b00;}
+.sheets-status{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:5px;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#ccc;}
+.status-dot.ok{background:var(--verde2);}
+.status-dot.err{background:var(--danger);}
+
+/* ── LAYOUT ──────────────────────────────── */
+.container{max-width:1220px;margin:0 auto;padding:1.5rem;}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:1.5rem;align-items:start;}
+
+/* ── CARD ────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--borda);overflow:hidden;box-shadow:var(--shadow);}
+.card-header{padding:.9rem 1.2rem;border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;}
+.card-title i{color:var(--verde);font-size:14px;}
+.card-body{padding:1.2rem;}
+
+/* ── FORM ────────────────────────────────── */
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--verde);margin-bottom:.7rem;display:flex;align-items:center;gap:6px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--verde-bg);}
+.form-section{margin-bottom:1.2rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.65rem;}
+.form-row.full{grid-template-columns:1fr;}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr;}
+.form-label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.form-label-row label{margin:0;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+label{font-size:12px;font-weight:500;color:var(--txt-muted);}
+.req{color:var(--danger);margin-left:2px;}
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--borda);border-radius:var(--radius);font-family:'Sora',sans-serif;font-size:13px;color:var(--preto);background:#fff;transition:border-color .2s,box-shadow .2s;outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--verde2);box-shadow:0 0 0 3px rgba(45,155,90,.12);}
+textarea{resize:vertical;min-height:72px;line-height:1.5;}
+.hint{font-size:11px;color:#aaa;line-height:1.4;}
+
+/* ── MODALIDADE ──────────────────────────── */
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;}
+.mod-card{border:1.5px solid var(--borda);border-radius:var(--radius);padding:9px 10px;cursor:pointer;transition:all .15s;}
+.mod-card:hover{border-color:var(--verde2);background:var(--verde-bg);}
+.mod-card.sel{border-color:var(--verde);background:var(--verde-bg);}
+.mod-card input{display:none;}
+.mod-nome{font-weight:600;font-size:11px;color:var(--preto);margin-bottom:2px;}
+.mod-lim{font-size:10px;color:var(--txt-muted);font-family:'JetBrains Mono',monospace;}
+
+/* ── PRIORIDADE ──────────────────────────── */
+.pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill{padding:5px 11px;border-radius:20px;border:1.5px solid var(--borda);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;background:#fff;}
+.pill.urgente.sel,.pill.urgente:hover{background:#fdecea;border-color:#c0392b;color:#c0392b;}
+.pill.alta.sel,.pill.alta:hover{background:#fef0e7;border-color:#d35400;color:#d35400;}
+.pill.media.sel,.pill.media:hover{background:var(--amarelo-bg);border-color:var(--amarelo);color:#7a5a00;}
+.pill.baixa.sel,.pill.baixa:hover{background:var(--verde-bg);border-color:var(--verde);color:var(--verde);}
+
+/* ── BOTÕES ──────────────────────────────── */
+.btn{padding:9px 18px;border-radius:var(--radius);border:none;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s;}
+.btn-primary{background:var(--verde);color:#fff;width:100%;justify-content:center;padding:11px;}
+.btn-primary:hover{background:var(--verde2);transform:translateY(-1px);}
+.btn-primary:active{transform:scale(.98);}
+.btn-ghost{background:transparent;color:var(--txt-muted);border:1px solid var(--borda);font-size:12px;}
+.btn-ghost:hover{background:var(--cinza-bg);}
+.btn-idea{background:var(--amarelo-bg);color:#7a5a00;border:1px solid #f5d875;font-size:12px;width:100%;justify-content:center;margin-top:8px;}
+.btn-idea:hover{background:#fff3d0;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+
+/* ── PAINEL PNCP ──────────────────────────── */
+#pncp-panel{background:var(--azul-bg);border:1px solid #c0d4f0;border-radius:var(--radius-lg);padding:1rem;margin-bottom:1rem;display:none;}
+#pncp-panel.visible{display:block;}
+.pncp-header{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;}
+.pncp-header i{color:var(--azul);font-size:15px;}
+.pncp-header strong{font-size:12px;color:var(--azul);}
+.pncp-loading{text-align:center;padding:1rem;font-size:12px;color:var(--txt-muted);}
+.pncp-loading i{font-size:22px;color:var(--azul);display:block;margin-bottom:6px;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pncp-resultado{background:#fff;border-radius:var(--radius);border:1px solid #c0d4f0;padding:.9rem;margin-bottom:.6rem;}
+.pncp-media{display:flex;align-items:center;gap:10px;margin-bottom:.7rem;}
+.pncp-media-val{font-size:20px;font-weight:700;color:var(--azul);font-family:'JetBrains Mono',monospace;}
+.pncp-media-label{font-size:11px;color:var(--txt-muted);line-height:1.4;}
+.pncp-refs{font-size:11px;color:var(--txt-muted);margin-top:.5rem;}
+.pncp-refs strong{color:var(--preto);display:block;margin-bottom:4px;font-size:11px;}
+.pncp-ref-item{padding:4px 0;border-bottom:1px solid #e8f0fb;display:flex;justify-content:space-between;gap:8px;}
+.pncp-ref-item:last-child{border-bottom:none;}
+.pncp-ref-objeto{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pncp-ref-val{font-family:'JetBrains Mono',monospace;font-weight:500;white-space:nowrap;color:var(--azul);}
+.pncp-aviso{font-size:11px;color:var(--txt-muted);display:flex;gap:6px;align-items:flex-start;line-height:1.4;}
+.pncp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.75rem;}
+.pncp-stat{background:#fff;border:1px solid #c0d4f0;border-radius:var(--radius);padding:7px 9px;text-align:center;}
+.pncp-stat-val{font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--azul);}
+.pncp-stat-val.destaque{font-size:16px;color:var(--verde);}
+.pncp-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-muted);margin-top:2px;}
+.pncp-chip{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em;background:var(--azul-bg);color:var(--azul);margin-right:3px;}
+.pncp-ref-item{padding:6px 0;border-bottom:1px solid #e8f0fb;display:flex;flex-direction:column;gap:2px;}
+.pncp-ref-item:last-child{border-bottom:none;}
+.pncp-ref-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.pncp-ref-objeto{flex:1;font-size:11px;color:var(--preto);line-height:1.3;}
+.pncp-ref-val{font-family:'JetBrains Mono',monospace;font-weight:600;white-space:nowrap;color:var(--azul);font-size:12px;}
+.pncp-ref-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pncp-ref-orgao{font-size:10px;color:var(--txt-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.pncp-link{font-size:10px;color:var(--azul);text-decoration:none;display:inline-flex;align-items:center;gap:3px;opacity:.8;}
+.pncp-link:hover{opacity:1;}
+.pncp-total-badge{font-size:11px;color:var(--txt-muted);margin-bottom:.5rem;display:flex;align-items:center;gap:5px;}
+.pncp-total-badge strong{color:var(--preto);}
+.pncp-aviso i{color:var(--amarelo);flex-shrink:0;margin-top:1px;}
+.btn-pncp{background:var(--azul);color:#fff;border-radius:var(--radius);padding:6px 12px;font-size:11px;font-weight:600;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+.btn-pncp:hover{background:#1a4570;}
+.pncp-semresult{text-align:center;padding:1rem;font-size:12px;color:var(--txt-muted);}
+.pncp-semresult i{font-size:20px;display:block;margin-bottom:6px;color:#c5d0da;}
+
+/* ── MÉTRICAS ────────────────────────────── */
+.met-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.met{background:var(--cinza-bg);border-radius:var(--radius);padding:10px;text-align:center;}
+.met-val{font-size:20px;font-weight:700;color:var(--verde);font-family:'JetBrains Mono',monospace;line-height:1;}
+.met-label{font-size:10px;color:var(--txt-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ── LISTA ───────────────────────────────── */
+.filtros{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1rem;}
+.filtro-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--borda);background:#fff;font-size:12px;font-weight:500;cursor:pointer;color:var(--txt-muted);transition:all .15s;}
+.filtro-btn.active{background:var(--verde);border-color:var(--verde);color:#fff;}
+.search-bar{position:relative;margin-bottom:1rem;}
+.search-bar input{padding-left:35px;}
+.search-bar i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#bbb;font-size:13px;}
+.demanda-item{border:1px solid var(--borda);border-radius:var(--radius-lg);margin-bottom:.7rem;overflow:hidden;background:#fff;transition:box-shadow .2s;}
+.demanda-item:hover{box-shadow:var(--shadow);}
+.dem-head{padding:11px 14px;display:flex;align-items:flex-start;gap:8px;cursor:pointer;}
+.dem-info{flex:1;min-width:0;}
+.dem-titulo{font-weight:600;font-size:13px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dem-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em;}
+.tag-mod{background:var(--azul-bg);color:var(--azul);}
+.tag-urgente{background:var(--danger-bg);color:var(--danger);}
+.tag-alta{background:#fef0e7;color:#d35400;}
+.tag-media{background:var(--amarelo-bg);color:#7a5a00;}
+.tag-baixa{background:var(--verde-bg);color:var(--verde);}
+.tag-status{background:#f0f0f0;color:#555;}
+.tag-ideia{background:#fff3d0;color:#7a5a00;}
+.tag-sheets{background:var(--verde-bg);color:var(--verde);font-size:9px;}
+.dem-valor{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:var(--verde);white-space:nowrap;}
+.dem-chev{color:var(--txt-muted);font-size:11px;transition:transform .2s;margin-top:2px;}
+.dem-chev.open{transform:rotate(180deg);}
+.dem-det{display:none;padding:0 14px 14px;border-top:1px solid var(--borda);padding-top:12px;}
+.dem-det.open{display:block;}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.det-item label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#aaa;font-weight:600;display:block;margin-bottom:2px;}
+.det-item span{font-size:12px;}
+.det-desc{background:var(--cinza-bg);border-radius:var(--radius);padding:9px;font-size:12px;color:var(--txt-muted);line-height:1.6;margin-top:7px;}
+.det-pncp-ref{background:var(--azul-bg);border:1px solid #c0d4f0;border-radius:var(--radius);padding:8px;margin-top:7px;font-size:11px;color:var(--azul);}
+.det-pncp-ref strong{display:block;margin-bottom:3px;font-size:11px;}
+.det-actions{display:flex;gap:6px;margin-top:9px;justify-content:flex-end;}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--txt-muted);}
+.empty-state i{font-size:38px;color:var(--borda);margin-bottom:1rem;display:block;}
+
+/* ── TOAST ───────────────────────────────── */
+.toasts{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--preto);color:#fff;padding:11px 16px;border-radius:var(--radius-lg);font-size:13px;display:flex;align-items:center;gap:9px;animation:su .3s ease;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+.toast.success{border-left:3px solid var(--verde2);}
+.toast.error{border-left:3px solid var(--danger);}
+.toast.info{border-left:3px solid var(--info);}
+@keyframes su{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── MODAL ───────────────────────────────── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:var(--radius-lg);width:90%;max-width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:mi .2s ease;}
+@keyframes mi{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+.modal-header{padding:1.1rem 1.2rem;border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between;}
+.modal-header h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.modal-body{padding:1.2rem;}
+.btn-close{background:none;border:none;cursor:pointer;color:var(--txt-muted);font-size:16px;padding:4px;}
+
+/* ── ALERTA LEI ──────────────────────────── */
+.alerta-lei{background:var(--azul-bg);border:1px solid #c0d4f0;border-radius:var(--radius);padding:9px 11px;font-size:11px;color:var(--azul);line-height:1.5;display:flex;gap:8px;align-items:flex-start;margin-bottom:1rem;}
+
+/* ── BADGE COUNT ─────────────────────────── */
+.num{background:var(--verde);color:#fff;border-radius:20px;font-size:11px;font-weight:600;padding:1px 7px;min-width:20px;text-align:center;}
+
+/* ── Catálogo autocomplete (CATMAT/CATSER legado) ───────────────────────── */
+.cat-wrap{position:relative;}
+.cat-dropdown{
+  position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:300;
+  max-height:min(320px,50vh);overflow-y:auto;overflow-x:hidden;
+  background:var(--card);border:1px solid var(--borda);border-radius:var(--radius-lg);
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+.cat-loading,.cat-vazio{padding:12px 14px;font-size:12px;color:var(--txt-muted);line-height:1.5;}
+.cat-loading i{margin-right:8px;color:var(--verde);}
+.cat-vazio i{margin-right:6px;color:var(--azul);}
+.cat-item{
+  padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--borda);
+  transition:background .12s ease;outline:none;
+}
+.cat-item:last-child{border-bottom:none;}
+.cat-item:hover,.cat-item:focus{background:var(--verde-bg);}
+.cat-item-line{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+.cat-item-codigo{
+  flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--verde);background:var(--verde-bg);padding:2px 6px;border-radius:4px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.cat-item-texto{font-size:12px;color:var(--preto);line-height:1.35;flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cat-selected{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;
+  padding:8px 10px;background:var(--verde-bg);border:1px solid var(--verde2);border-radius:var(--radius);font-size:12px;
+}
+.cat-selected-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.cat-selected-nome{font-weight:600;color:var(--preto);word-break:break-word;}
+.cat-selected-cod{font-size:11px;color:var(--txt-muted);font-family:'JetBrains Mono',monospace;}
+.cat-selected-clear{
+  flex-shrink:0;background:transparent;border:none;color:var(--txt-muted);cursor:pointer;padding:4px 6px;border-radius:var(--radius);
+}
+.cat-selected-clear:hover{color:var(--danger);background:var(--danger-bg);}
+.valor-pncp-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;}
+.valor-pncp-row input{flex:1;min-width:120px;}
+#btn-consultar-media-pncp{white-space:nowrap;height:auto;align-self:stretch;display:inline-flex;align-items:center;}
+
+@media(max-width:768px){.grid{grid-template-columns:1fr;}.form-row,.form-row.triple,.det-grid{grid-template-columns:1fr;}.modal-grid{grid-template-columns:1fr;}.setup-inputs input{width:100%;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-landmark fa-sm"></i></div>
+    <div>
+      SigComp <span style="font-size:10px;font-weight:300;opacity:.7;display:block;">Sistema de Gestão de Compras Públicas</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-lei"><i class="fa-solid fa-scale-balanced"></i> Lei 14.133/2021</span>
+    <span id="data-header"></span>
+  </div>
+</header>
+
+<!-- SETUP BANNER -->
+<div id="setup-banner">
+  <div class="setup-icon"><i class="fa-brands fa-google-drive"></i></div>
+  <div class="setup-content" style="flex:1;">
+    <h3>⚙️ Configurar integração com Google Sheets</h3>
+    <p>Cole a URL do seu <strong>Google Apps Script Web App</strong> abaixo para ativar o salvamento na planilha. Siga o tutorial incluído no final deste arquivo para criar a planilha e o script.</p>
+    <div class="setup-inputs">
+      <input type="url" id="apps-script-url" placeholder="https://script.google.com/macros/s/SEU_ID_AQUI/exec">
+      <button class="btn-setup" onclick="salvarConfig()"><i class="fa-solid fa-plug"></i> Conectar</button>
+      <button class="btn-setup" style="background:#888;" onclick="fecharSetup()">Usar sem Sheets</button>
+      <button class="btn-setup" style="background:var(--azul);" onclick="abrirModal('modal-tutorial')"><i class="fa-solid fa-book-open"></i> Ver Tutorial</button>
+    </div>
+    <div class="sheets-status" id="sheets-status">
+      <span class="status-dot" id="sdot"></span>
+      <span id="stxt">Não configurado — dados salvos localmente</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+<div class="grid">
+
+  <!-- ── SIDEBAR ──────────────────────────── -->
+  <aside style="display:flex;flex-direction:column;gap:1rem;">
+
+    <!-- MÉTRICAS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fa-solid fa-chart-pie"></i> Painel Resumo</span></div>
+      <div class="card-body">
+        <div class="met-grid">
+          <div class="met"><div class="met-val" id="m-tot">0</div><div class="met-label">Demandas</div></div>
+          <div class="met"><div class="met-val" id="m-urg" style="color:#c0392b">0</div><div class="met-label">Urgentes</div></div>
+          <div class="met"><div class="met-val" id="m-val" style="font-size:13px">R$0</div><div class="met-label">Valor Total</div></div>
+          <div class="met"><div class="met-val" id="m-ide" style="color:#b7860b">0</div><div class="met-label">Ideias</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fa-solid fa-plus-circle"></i> Nova Demanda</span></div>
+      <div class="card-body" style="padding:1rem;">
+
+        <!-- PAINEL PNCP -->
+        <div id="pncp-panel">
+          <div class="pncp-header">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            <strong>Pesquisa de Preços — PNCP / Portal da Transparência</strong>
+          </div>
+          <div id="pncp-content"></div>
+        </div>
+
+        <!-- Identificação -->
+        <div class="form-section">
+          <div class="section-label"><i class="fa-solid fa-id-card"></i> Identificação</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>Descrição do Objeto <span class="req">*</span></label>
+              <div class="cat-wrap">
+                <textarea id="f-objeto" placeholder="Ex: papel sulfite A4, cadeiras ergonômicas, serviço de limpeza..." rows="3" oninput="agendarCatBusca(this.value)" autocomplete="off"></textarea>
+                <div id="cat-dropdown" class="cat-dropdown" style="display:none;"></div>
+              </div>
+              <div id="cat-selecionado" style="display:none;" class="cat-selected">
+                <div class="cat-selected-info">
+                  <span class="cat-selected-nome" id="cat-sel-nome"></span>
+                  <span class="cat-selected-cod" id="cat-sel-cod"></span>
+                </div>
+                <button type="button" class="cat-selected-clear" onclick="limparCatSelecionado()" title="Remover item do catálogo"><i class="fa-solid fa-times"></i></button>
+              </div>
+              <button type="button" id="btn-consultar-preco" class="btn-consultar-preco" style="display:none;" onclick="consultarPrecoPorCodigo()" title="Atalho: mesmo que Consultar Média PNCP ao lado do valor">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Consultar PNCP (atalho)
+              </button>
+              <p class="cat-hint">Após escolher um item no catálogo, use <strong>Consultar Média PNCP</strong> ao lado do valor estimado. Sem código? Use a busca textual abaixo.</p>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group" id="grupo-busca-textual" style="display:none;">
+              <label>Busca textual no PNCP <span style="font-size:10px;color:#aaa;font-weight:400;">(fallback — sem código)</span></label>
+              <div style="display:flex;gap:6px;align-items:flex-end;">
+                <input type="text" id="f-pncp-termo" placeholder="Ex.: papel sulfite A4, serviço de limpeza..." style="flex:1;">
+                <button type="button" class="btn-pncp" style="white-space:nowrap;height:38px;" onclick="buscarPNCPTextual()">
+                  <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+              </div>
+              <p class="hint" style="margin-top:3px;">Use quando não encontrar o item no catálogo. Resultados menos precisos que busca por código.</p>
+            </div>
+          </div>
+          <div class="form-row full" style="margin-bottom:.85rem;">
+            <div class="form-group">
+              <label>Referência PNCP manual (opcional)</label>
+              <div class="form-row" style="margin-bottom:0;align-items:flex-end;">
+                <div class="form-group" style="margin:0;">
+                  <span class="hint" style="display:block;margin-bottom:4px;">Valor (R$)</span>
+                  <input type="text" id="f-pncp-manual-valor" placeholder="0,00" oninput="fmtMoeda(this);">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <span class="hint" style="display:block;margin-bottom:4px;">Link ou código no PNCP</span>
+                  <input type="text" id="f-pncp-manual-nota" placeholder="Cole o link ou nº de controle">
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <button type="button" class="btn btn-ghost btn-sm" style="width:100%;height:38px;" onclick="aplicarReferenciaManualPNCP()"><i class="fa-solid fa-check"></i> Aplicar</button>
+                </div>
+              </div>
+              <p class="hint">Se a busca automática não achar o item, pesquise no portal e informe o valor aqui.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <div class="form-label-row">
+                <label>Unidade Solicitante <span class="req">*</span></label>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="cadastrarUnidade()" style="width:auto;padding:4px 10px;font-size:11px;"><i class="fa-solid fa-plus"></i> Cadastrar unidade</button>
+              </div>
+              <select id="f-unidade"><option value="">Selecionar...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Responsável <span class="req">*</span></label>
+              <input type="text" id="f-resp" placeholder="Nome completo">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>Setor</label>
+              <input type="text" id="f-setor" placeholder="Ex.: Unidade 4ª GAC — Setor: Almoxarifado">
+            </div>
+          </div>
+          <div class="form-row triple">
+            <div class="form-group">
+              <label>Cargo</label>
+              <input type="text" id="f-cargo" placeholder="Ex.: Coordenador">
+            </div>
+            <div class="form-group">
+              <label>Matrícula</label>
+              <input type="text" id="f-matricula" placeholder="Ex.: 123456">
+            </div>
+            <div class="form-group">
+              <label>Data Necessidade <span class="req">*</span></label>
+              <input type="date" id="f-data">
+            </div>
+          </div>
+        </div>
+
+        <!-- Valores -->
+        <div class="form-section">
+          <div class="section-label"><i class="fa-solid fa-coins"></i> Valores e Modalidade</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Valor Estimado (R$) <span class="req">*</span></label>
+              <div class="valor-pncp-row">
+                <input type="text" id="f-valor" placeholder="0,00" oninput="fmtMoeda(this);sugerirModal();">
+                <button type="button" id="btn-consultar-media-pncp" class="btn-pncp" onclick="consultarMediaPNCP()">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i> Consultar Média PNCP
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Natureza da Despesa</label>
+              <select id="f-nat">
+                <option value="">Selecionar...</option>
+                <option value="339030">339030 – Material de Consumo</option>
+                <option value="339039">339039 – Serviços PJ</option>
+                <option value="449051">449051 – Obras</option>
+                <option value="449052">449052 – Equipamentos</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:.75rem;">
+            <label>Modalidade Sugerida (Art. 28)</label>
+            <div class="modal-grid" id="mod-grid">
+              <label class="mod-card" onclick="selMod(this,'dispensaPequeno')">
+                <input type="radio" name="mod" value="dispensaPequeno">
+                <div class="mod-nome">Dispensa – Pequeno Valor</div>
+                <div class="mod-lim">≤ R$17.600 / R$57.900</div>
+              </label>
+              <label class="mod-card" onclick="selMod(this,'pregao')">
+                <input type="radio" name="mod" value="pregao">
+                <div class="mod-nome">Pregão Eletrônico</div>
+                <div class="mod-lim">Bens/serviços comuns</div>
+              </label>
+              <label class="mod-card" onclick="selMod(this,'concorrencia')">
+                <input type="radio" name="mod" value="concorrencia">
+                <div class="mod-nome">Concorrência</div>
+                <div class="mod-lim">Obras acima do limite</div>
+              </label>
+              <label class="mod-card" onclick="selMod(this,'inexigibilidade')">
+                <input type="radio" name="mod" value="inexigibilidade">
+                <div class="mod-nome">Inexigibilidade</div>
+                <div class="mod-lim">Exclusivo / Art.74</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Justificativa -->
+        <div class="form-section">
+          <div class="section-label"><i class="fa-solid fa-file-lines"></i> Justificativa</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>Justificativa <span class="req">*</span></label>
+              <textarea id="f-just" placeholder="Necessidade e interesse público (ETP – Art. 6º, XXIII, 'd')" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Categoria</label>
+              <select id="f-cat">
+                <option value="">Selecionar...</option>
+                <option>Material de Consumo</option><option>Serviços Gerais</option>
+                <option>TI e Tecnologia</option><option>Obras e Reformas</option>
+                <option>Equipamentos</option><option>Saúde e Farmácia</option>
+                <option>Combustível e Transporte</option><option>Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Prioridade</label>
+              <div class="pills" id="pills">
+                <span class="pill urgente" onclick="selPill(this,'urgente')">🔴 Urgente</span>
+                <span class="pill alta" onclick="selPill(this,'alta')">🟠 Alta</span>
+                <span class="pill media" onclick="selPill(this,'media')">🟡 Média</span>
+                <span class="pill baixa" onclick="selPill(this,'baixa')">🟢 Baixa</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label>Observações / Especificações</label>
+              <textarea id="f-obs" placeholder="Marcas de referência, normas aplicáveis..." rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="alerta-lei">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>Este registro inicia o planejamento da contratação (Art. 12, Lei 14.133/2021). ETP e TR serão elaborados pela unidade técnica.</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="registrar()">
+          <i class="fa-solid fa-check-circle"></i> Registrar Demanda
+        </button>
+        <button class="btn btn-idea" onclick="abrirIdeia()">
+          <i class="fa-solid fa-lightbulb"></i> Sugerir Ideia / Melhoria
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────── -->
+  <main>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="fa-solid fa-list-check"></i> Histórico de Demandas <span class="num" id="num-dem">0</span></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()"><i class="fa-solid fa-download"></i> CSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="carregarSheets()" id="btn-reload" title="Recarregar do Sheets" style="display:none;"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="search-bar">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="busca" placeholder="Buscar demandas..." oninput="renderLista()">
+        </div>
+        <div class="filtros">
+          <button class="filtro-btn active" onclick="setFiltro(this,'todos')">Todas</button>
+          <button class="filtro-btn" onclick="setFiltro(this,'urgente')">🔴 Urgentes</button>
+          <button class="filtro-btn" onclick="setFiltro(this,'alta')">🟠 Alta</button>
+          <button class="filtro-btn" onclick="setFiltro(this,'media')">🟡 Média</button>
+          <button class="filtro-btn" onclick="setFiltro(this,'baixa')">🟢 Baixa</button>
+          <button class="filtro-btn" onclick="setFiltro(this,'ideia')">💡 Ideias</button>
+        </div>
+        <div id="lista"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- MODAL TUTORIAL GOOGLE SHEETS -->
+<div class="modal-overlay" id="modal-tutorial">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3><i class="fa-brands fa-google-drive" style="color:#34a853;"></i> Tutorial: Conectar ao Google Sheets</h3>
+      <button class="btn-close" onclick="fecharModal('modal-tutorial')"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <div class="modal-body" style="font-size:12px;line-height:1.7;color:var(--txt-muted);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <strong style="color:var(--preto);font-size:13px;">1. Criar a Planilha Google</strong>
+          <ol style="margin:.5rem 0 0 1.2rem;">
+            <li>Acesse <a href="https://sheets.google.com" target="_blank" style="color:var(--azul);">sheets.google.com</a> e crie uma nova planilha</li>
+            <li>Renomeie a aba para <code>Demandas</code></li>
+            <li>Na linha 1, cole estes cabeçalhos:<br><code style="font-size:10px;word-break:break-all;">ID | Tipo | Objeto | Unidade | Setor | Responsável | Cargo | Matrícula | Prioridade | Valor | Modalidade | Status | DataCriacao | Justificativa | Observações | PNCPMedia | PNCPRefs | CatCodigo | CatTipo | CatUnidade</code></li>
+            <li>Planilha antiga: acrescente na linha 1 as colunas finais <code>CatCodigo</code>, <code>CatTipo</code>, <code>CatUnidade</code> e substitua o <code>doPost</code> pelo código abaixo.</li>
+          </ol>
+        </div>
+        <div>
+          <strong style="color:var(--preto);font-size:13px;">2. Criar o Apps Script</strong>
+          <ol style="margin:.5rem 0 0 1.2rem;">
+            <li>Na planilha: menu <strong>Extensões → Apps Script</strong></li>
+            <li>Apague o código existente e cole o código abaixo</li>
+            <li>Salve (Ctrl+S) → <strong>Implantar → Nova implantação</strong></li>
+            <li>Tipo: <strong>App da Web</strong> | Acesso: <strong>Qualquer pessoa</strong></li>
+            <li>Copie a URL e cole no campo de configuração</li>
+          </ol>
+        </div>
+      </div>
+      <strong style="color:var(--preto);font-size:13px;">Código do Apps Script:</strong>
+      <pre style="background:#f8f7f4;border:1px solid var(--borda);border-radius:var(--radius);padding:12px;margin-top:8px;overflow-x:auto;font-size:11px;font-family:'JetBrains Mono',monospace;line-height:1.6;max-height:260px;overflow-y:auto;">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Demandas');
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.id, data.tipo, data.objeto, data.unidade, data.setor || '', data.responsavel,
+    data.cargo || '', data.matricula || '',
+    data.prioridade, data.valor, data.modalidade, data.status,
+    data.dataCriacao, data.justificativa, data.obs,
+    data.pncpMedia || '', data.pncpRefs ? JSON.stringify(data.pncpRefs) : '',
+    data.catCodigo || '', data.catTipo || '', data.catUnidade || ''
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ok: true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Demandas');
+  var rows = sheet.getDataRange().getValues();
+  var headers = rows[0];
+  var data = rows.slice(1).map(function(r) {
+    var obj = {};
+    headers.forEach(function(h, i) { obj[h] = r[i]; });
+    return obj;
+  });
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <div style="margin-top:1rem;display:flex;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-tutorial')">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IDEIA -->
+<div class="modal-overlay" id="modal-ideia">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-lightbulb" style="color:var(--amarelo);"></i> Capturar Ideia / Sugestão</h3>
+      <button class="btn-close" onclick="fecharModal('modal-ideia')"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="alerta-lei"><i class="fa-solid fa-circle-info"></i><span>Ideias auxiliam o planejamento de contratações futuras e serão analisadas pela equipe de gestão.</span></div>
+      <div class="form-group" style="margin-bottom:.75rem;">
+        <label>Título da Ideia <span class="req">*</span></label>
+        <div class="ideia-cat-wrap cat-wrap" style="position:relative;">
+          <input type="text" id="i-titulo" placeholder="Ex: caderno, papel A4, serviço de limpeza..." autocomplete="off" oninput="agendarIdeiaCatBusca(this.value)">
+          <div id="lista-sugestoes" class="cat-dropdown" style="display:none;"></div>
+          <div id="ideia-cat-selecionado" style="display:none;" class="cat-selected">
+            <div class="cat-selected-info">
+              <span class="cat-selected-nome" id="ideia-cat-sel-nome"></span>
+              <span class="cat-selected-cod" id="ideia-cat-sel-cod"></span>
+            </div>
+            <button type="button" class="cat-selected-clear" onclick="limparIdeiaCatSelecionado()" title="Remover item do catálogo"><i class="fa-solid fa-times"></i></button>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:3px;">Digite 3+ letras para sugestões do catálogo CATMAT/CATSER.</p>
+      </div>
+      <div class="form-group" style="margin-bottom:.75rem;">
+        <label>Descrição <span class="req">*</span></label>
+        <textarea id="i-desc" rows="4" placeholder="Descreva a ideia, benefícios e como implementar..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Área</label>
+          <select id="i-area"><option>Geral</option><option>Processos</option><option>Tecnologia</option><option>Economicidade</option><option>Sustentabilidade</option></select>
+        </div>
+        <div class="form-group">
+          <label>Proponente</label>
+          <input type="text" id="i-prop" placeholder="Seu nome">
+        </div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="fecharModal('modal-ideia')">Cancelar</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="salvarIdeia()"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   ESTADO
+═══════════════════════════════════════════ */
+let demandas = JSON.parse(localStorage.getItem('sigcomp_v2') || '[]');
+let filtro = 'todos';
+let prio = 'media';
+let appsScriptUrl = localStorage.getItem('sigcomp_url') || '';
+let pncpTimer = null;
+let pncpData = null; // últimos dados PNCP para o objeto digitado
+let catItemSelecionado = null; // item do catálogo CATMAT/CATSER selecionado pelo autocomplete
+let catTimer = null; // debounce do autocomplete
+let ideiaCatItemSelecionado = null;
+let ideiaCatTimer = null;
+
+const UNIDADES_PADRAO = [
+  'Secretaria de Administração', 'Secretaria de Educação', 'Secretaria de Saúde',
+  'Secretaria de Obras', 'Secretaria de Finanças', 'Secretaria de Meio Ambiente',
+  'Procuradoria Geral', 'Gabinete do Prefeito', 'Controle Interno'
+];
+const LS_UNIDADES = 'sigcomp_unidades';
+
+function lerUnidadesCustom() {
+  try {
+    const a = JSON.parse(localStorage.getItem(LS_UNIDADES) || '[]');
+    return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.trim()) : [];
+  } catch (e) { return []; }
+}
+
+function salvarUnidadesCustom(arr) {
+  localStorage.setItem(LS_UNIDADES, JSON.stringify(arr));
+}
+
+function listaUnidadesCompleta() {
+  const custom = lerUnidadesCustom();
+  const todas = [...UNIDADES_PADRAO];
+  const seen = new Set(todas.map(x => x.toLowerCase()));
+  for (const u of custom) {
+    const t = u.trim();
+    if (!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    todas.push(t);
+  }
+  return todas;
+}
+
+function carregarUnidadesCustom() {
+  const sel = document.getElementById('f-unidade');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Selecionar...</option>';
+  listaUnidadesCompleta().forEach(u => {
+    const o = document.createElement('option');
+    o.value = u;
+    o.textContent = u;
+    sel.appendChild(o);
+  });
+  if (prev && [...sel.options].some(op => op.value === prev)) sel.value = prev;
+}
+
+function cadastrarUnidade() {
+  const nome = prompt('Nome da unidade solicitante:');
+  if (!nome || !nome.trim()) return;
+  const t = nome.trim();
+  const existente = listaUnidadesCompleta().find(u => u.toLowerCase() === t.toLowerCase());
+  if (existente) {
+    document.getElementById('f-unidade').value = existente;
+    toast('Esta unidade já está na lista (selecionada).', 'info');
+    return;
+  }
+  const arr = lerUnidadesCustom();
+  arr.push(t);
+  salvarUnidadesCustom(arr);
+  carregarUnidadesCustom();
+  document.getElementById('f-unidade').value = t;
+  toast('Unidade cadastrada e selecionada.', 'success');
+}
+
+document.getElementById('data-header').textContent = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+
+/* ── CONFIGURAÇÃO SHEETS ─────────────────── */
+function salvarConfig() {
+  const u = document.getElementById('apps-script-url').value.trim();
+  if (!u || !u.startsWith('https://script.google.com')) {
+    toast('URL inválida. Use a URL do Apps Script Web App.','error'); return;
+  }
+  appsScriptUrl = u;
+  localStorage.setItem('sigcomp_url', u);
+  atualizarStatusSheets(true);
+  document.getElementById('btn-reload').style.display = '';
+  toast('Google Sheets configurado!','success');
+}
+
+function fecharSetup() { document.getElementById('setup-banner').classList.add('hidden'); }
+
+function atualizarStatusSheets(ok) {
+  document.getElementById('sdot').className = 'status-dot ' + (ok ? 'ok' : 'err');
+  document.getElementById('stxt').textContent = ok
+    ? 'Conectado ao Google Sheets ✓'
+    : (appsScriptUrl ? 'Erro ao conectar ao Sheets' : 'Não configurado — salvando localmente');
+}
+
+async function enviarSheets(demanda) {
+  if (!appsScriptUrl) return;
+  try {
+    await fetch(appsScriptUrl, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        ...demanda,
+        pncpMedia: demanda.pncpMedia || '',
+        pncpRefs: demanda.pncpRefs ? JSON.stringify(demanda.pncpRefs) : '',
+        catCodigo: demanda.catCodigo || '',
+        catTipo: demanda.catTipo || '',
+        catUnidade: demanda.catUnidade || ''
+      })
+    });
+  } catch(e) { console.warn('Sheets error',e); }
+}
+
+async function carregarSheets() {
+  if (!appsScriptUrl) return;
+  toast('Recarregando do Google Sheets...','info');
+  try {
+    const r = await fetch(appsScriptUrl + '?v=' + Date.now());
+    const data = await r.json();
+    if (Array.isArray(data) && data.length) {
+      demandas = data.map(d => ({
+        id: +d.ID || Date.now(), tipo: d.Tipo||'demanda',
+        objeto: d.Objeto, unidade: d['Unidade'], setor: d['Setor']||'',
+        responsavel: d['Responsável'],
+        cargo: d['Cargo']||'', matricula: d['Matrícula']||d['Matricula']||'',
+        prioridade: d.Prioridade, valor: +d.Valor||0, modalidade: d.Modalidade,
+        status: d.Status, dataCriacao: d['DataCriacao'],
+        justificativa: d.Justificativa, obs: d['Observações'],
+        pncpMedia: +d.PNCPMedia||0, pncpRefs: d.PNCPRefs||'',
+        catCodigo: d.CatCodigo || d.catCodigo || '',
+        catTipo: d.CatTipo || d.catTipo || '',
+        catUnidade: d.CatUnidade || d.catUnidade || ''
+      }));
+      localStorage.setItem('sigcomp_v2', JSON.stringify(demandas));
+      renderLista(); atualizarMetricas();
+      toast('Dados carregados do Sheets!','success');
+    }
+  } catch(e) { toast('Erro ao carregar Sheets.','error'); }
+}
+
+/* ── PNCP ──────────────────────────────────── */
+/**
+ * publicacao: tamanhoPagina > 50 → HTTP 400 ("Tamanho de página inválido") na API real.
+ * contratos: aceita valores maiores; 80 costuma responder rápido.
+ */
+const PNCP_MAX_PAGES = 8;
+const PNCP_TAMANHOS_PUBLICACAO = [40, 30, 20, 10];
+const PNCP_TAMANHOS_CONTRATOS = [80, 50, 20, 10];
+
+/** Datas no calendário local (evita UTC de toISOString gerar “amanhã” ou intervalo inválido → HTTP 400/422). */
+function fmtDataPNCP(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}${m}${day}`;
+}
+
+function agendarBuscaPNCP() {
+  // NÃO chamado automaticamente pelo campo f-objeto.
+  // Só é acionado explicitamente por: buscarPNCPTextual() (botão fallback)
+  // ou após seleção de item no catálogo CATMAT/CATSER.
+  clearTimeout(pncpTimer);
+  const termo = (document.getElementById('f-pncp-termo')?.value || '').trim();
+  const obj = (document.getElementById('f-objeto')?.value || '').trim();
+  const base = termo || obj;
+  const pkw = extrairPalavrasPNCP(base);
+  if (!base || (pkw.length === 0 && base.replace(/\s/g,'').length < 3)) {
+    ocultarPncp();
+    return;
+  }
+  pncpTimer = setTimeout(() => buscarPNCP(base, base), 300);
+}
+
+// Busca textual no PNCP — fallback explícito (acionado pelo botão)
+function buscarPNCPTextual() {
+  const termo = (document.getElementById('f-pncp-termo')?.value || '').trim();
+  const obj   = (document.getElementById('f-objeto')?.value || '').trim();
+  const base  = termo || obj;
+  if (!base || extrairPalavrasPNCP(base).length === 0) {
+    toast('Informe um termo de busca no campo acima.', 'error');
+    return;
+  }
+  buscarPNCP(base, base);
+}
+
+function ocultarPncp() {
+  document.getElementById('pncp-panel').classList.remove('visible');
+  pncpData = null;
+}
+
+function extrairPalavrasPNCP(texto) {
+  if (!texto || !String(texto).trim()) return [];
+  const stop = new Set(['de','da','do','dos','das','em','para','com','e','a','o','as','os','um','uma','no','na','nos','nas','por','ao','aos']);
+  const raw = texto.toLowerCase().match(/[a-z0-9à-ú]+/g) || [];
+  const out = [];
+  for (const w of raw) {
+    if (stop.has(w)) continue;
+    if (w.length >= 3) out.push(w);
+    else if (w.length >= 2 && /\d/.test(w)) out.push(w);
+  }
+  return [...new Set(out)];
+}
+
+function textoBuscaContratacao(c) {
+  const o = (c.objetoCompra || c.objetoContrato || '');
+  const i = (c.informacaoComplementar || '');
+  return (o + ' ' + i).toLowerCase();
+}
+
+function pontuaContratacao(c, palavras) {
+  if (!palavras.length) return 0;
+  const t = textoBuscaContratacao(c);
+  const hits = palavras.filter(p => t.includes(p));
+  if (!hits.length) return 0;
+  return hits.length * 20 - (palavras.length - hits.length) * 3;
+}
+
+function filtraContratacoes(items, palavras) {
+  if (!palavras.length) return [];
+  return items.filter(c => palavras.some(p => textoBuscaContratacao(c).includes(p)));
+}
+
+function dedupeContratacoes(arr) {
+  const m = new Map();
+  for (const c of arr) {
+    const key = c.numeroControlePNCP || `${c.orgaoEntidade?.cnpj || ''}_${c.anoCompra || ''}_${c.sequencialCompra || ''}_${(c.objetoCompra || c.objetoContrato || '').slice(0, 80)}`;
+    if (!m.has(key)) m.set(key, c);
+  }
+  return [...m.values()];
+}
+
+/* ── PNCP helpers ───────────────────────────────────────────────────────── */
+const CORS_PROXY = 'https://corsproxy.io/?';
+const ALL_ORIGINS_PROXY = 'https://api.allorigins.win/raw?url=';
+
+function pncpFetch(rawUrl, timeoutMs = 25000) {
+  async function withTimeout(url) {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const r = await fetch(url, { signal: controller.signal });
+      if (r.ok) return r;
+      throw new Error('HTTP ' + r.status);
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+  return withTimeout(rawUrl)
+    .catch(() => withTimeout(CORS_PROXY + encodeURIComponent(rawUrl)))
+    .catch(() => withTimeout(ALL_ORIGINS_PROXY + encodeURIComponent(rawUrl)))
+    .catch(() => fetch(rawUrl, { mode: 'cors' }));
+}
+
+function msgErroPNCP(e) {
+  if (e.name === 'AbortError' || e.name === 'TimeoutError') {
+    return 'O PNCP não respondeu no tempo esperado (timeout). Tente novamente em instantes.';
+  }
+  if (e.message && e.message.includes('Failed to fetch')) {
+    return 'Não foi possível conectar ao PNCP (CORS ou rede). Tente servidor local (Live Server), ou proxy como corsproxy.io / api.allorigins.win; exemplo: https://cors-anywhere.herokuapp.com/ (uso público limitado).';
+  }
+  const m = e && e.message ? String(e.message) : String(e);
+  if (/HTTP\s*400|400/.test(m)) {
+    return 'A API do PNCP recusou os parâmetros da consulta (400). Tente o termo opcional de busca ou a referência manual; se persistir, consulte o portal.';
+  }
+  return `Erro ao consultar PNCP: ${m}`;
+}
+
+async function fetchPncpJson(urlStr, sizeCandidates) {
+  const sizes = (sizeCandidates && sizeCandidates.length) ? sizeCandidates : [20, 10];
+  for (let si = 0; si < sizes.length; si++) {
+    const u = new URL(urlStr);
+    u.searchParams.set('tamanhoPagina', String(sizes[si]));
+    const r = await pncpFetch(u.toString());
+    if (r.ok) {
+      try {
+        const j = await r.json();
+        return { ...j, _pageSize: sizes[si] };
+      } catch (e) {
+        console.warn('PNCP JSON parse:', e);
+        return { data: [], _pageSize: sizes[si] };
+      }
+    }
+    if (r.status !== 400) break;
+  }
+  const u = new URL(urlStr);
+  u.searchParams.delete('tamanhoPagina');
+  const r = await pncpFetch(u.toString());
+  if (!r.ok) return { data: [], _httpStatus: r.status, _pageSize: 10 };
+  try {
+    const j = await r.json();
+    return { ...j, _pageSize: 10 };
+  } catch {
+    return { data: [], _pageSize: 10 };
+  }
+}
+
+async function buscarPublicacoesModalidade(mod, dataI, dataF) {
+  const merged = [];
+  for (let p = 1; p <= PNCP_MAX_PAGES; p++) {
+    const url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dataI}&dataFinal=${dataF}&codigoModalidadeContratacao=${mod}&pagina=${p}`;
+    const json = await fetchPncpJson(url, PNCP_TAMANHOS_PUBLICACAO);
+    const chunk = json.data || [];
+    const ps = json._pageSize || 10;
+    merged.push(...chunk);
+    if (!chunk.length || chunk.length < ps) break;
+  }
+  return merged;
+}
+
+async function buscarPNCP(queryText, labelExibicao) {
+  const panel = document.getElementById('pncp-panel');
+  const content = document.getElementById('pncp-content');
+  panel.classList.add('visible');
+  content.innerHTML = '<div class="pncp-loading"><i class="fa-solid fa-spinner"></i>Consultando PNCP (várias páginas)...</div>';
+
+  const palavras = extrairPalavrasPNCP(queryText);
+  const kw = (labelExibicao && String(labelExibicao).trim()) ? String(labelExibicao).trim().substring(0, 80) : (palavras.slice(0, 4).join(' ') || String(queryText).substring(0, 40));
+
+  if (!palavras.length) {
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-circle-info"></i>Informe termos de busca (ex.: <strong>papel A4</strong>) no objeto ou no campo opcional do PNCP.</div>`;
+    pncpData = null;
+    return;
+  }
+
+  const hoje = new Date();
+  const anteano = new Date(hoje);
+  anteano.setFullYear(hoje.getFullYear() - 1);
+  let dataI = fmtDataPNCP(anteano);
+  let dataF = fmtDataPNCP(hoje);
+  if (dataI > dataF) {
+    const t = dataI; dataI = dataF; dataF = t;
+  }
+  const MODALIDADES = [6, 7, 8, 4];
+
+  try {
+    const resultados = await Promise.allSettled(
+      MODALIDADES.map(mod => buscarPublicacoesModalidade(mod, dataI, dataF))
+    );
+
+    let todosItems = [];
+    for (const res of resultados) {
+      if (res.status === 'fulfilled') todosItems = todosItems.concat(res.value);
+    }
+    todosItems = dedupeContratacoes(todosItems);
+    let filtrados = filtraContratacoes(todosItems, palavras);
+    filtrados.sort((a, b) => pontuaContratacao(b, palavras) - pontuaContratacao(a, palavras));
+
+    if (filtrados.length) {
+      renderPNCP(filtrados, kw, palavras);
+      return;
+    }
+
+    await buscarContratosPNCP(queryText, palavras, dataI, dataF, kw);
+
+  } catch(e) {
+    console.warn('PNCP erro:', e);
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-triangle-exclamation"></i>${msgErroPNCP(e)}<br><small>Consulte manualmente em <a href="https://pncp.gov.br" target="_blank" style="color:var(--azul)">pncp.gov.br</a></small></div>`;
+  }
+}
+
+async function buscarContratosPNCP(query, palavras, dataI, dataF, kw) {
+  const content = document.getElementById('pncp-content');
+  try {
+    let items = [];
+    for (let p = 1; p <= PNCP_MAX_PAGES; p++) {
+      const url = `https://pncp.gov.br/api/consulta/v1/contratos?dataInicial=${dataI}&dataFinal=${dataF}&pagina=${p}`;
+      const json = await fetchPncpJson(url, PNCP_TAMANHOS_CONTRATOS);
+      const chunk = json.data || [];
+      const ps = json._pageSize || 50;
+      items = items.concat(chunk);
+      if (!chunk.length || chunk.length < ps) break;
+    }
+    items = dedupeContratacoes(items.map(c => ({
+      ...c,
+      valorTotalEstimado: c.valorGlobal || c.valorTotalEstimado,
+      objetoCompra: c.objetoCompra || c.objetoContrato
+    })));
+    const filtrados = filtraContratacoes(items, palavras);
+    filtrados.sort((a, b) => pontuaContratacao(b, palavras) - pontuaContratacao(a, palavras));
+    if (!filtrados.length) {
+      content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-circle-info"></i>Nenhuma contratação similar encontrada no PNCP para "<strong>${(query||'').substring(0,40)}</strong>".<br><small>Use o campo <strong>referência manual</strong> ou consulte <a href="https://pncp.gov.br/app/editais?q=${encodeURIComponent(kw)}" target="_blank" style="color:var(--azul)">editais no PNCP</a></small></div>`;
+      pncpData = null;
+      return;
+    }
+    renderPNCP(filtrados, kw, palavras);
+  } catch(e) {
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-triangle-exclamation"></i>${msgErroPNCP(e)}</div>`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+function renderPNCP(items, kw, palavras) {
+  const content = document.getElementById('pncp-content');
+  const validos = items.filter(c => (c.valorTotalEstimado||c.valorGlobal) > 0);
+  if (!validos.length) {
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-circle-info"></i>Itens encontrados, mas sem valores cadastrados. <a href="https://pncp.gov.br/app/editais?q=${encodeURIComponent(kw)}" target="_blank" style="color:var(--azul)">Buscar no portal →</a></div>`;
+    return;
+  }
+
+  const MOD_LABEL = {1:'Leilão',2:'Diálogo',3:'Concurso',4:'Concorrência',5:'Concorr.Int',6:'Pregão',7:'Dispensa',8:'Inexigib.',9:'Man.Interesse'};
+
+  validos.sort((a, b) => pontuaContratacao(b, palavras) - pontuaContratacao(a, palavras));
+
+  const valores = validos.map(c => +(c.valorTotalEstimado||c.valorGlobal||0));
+  const media = valores.reduce((a,b)=>a+b,0) / valores.length;
+  const mediana = (() => { const s=[...valores].sort((a,b)=>a-b); const m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; })();
+  const menor = Math.min(...valores);
+  const maior = Math.max(...valores);
+
+  const refs = validos.slice(0, 12).map(c => ({
+    objeto: c.objetoCompra||c.objetoContrato||'—',
+    valor: +(c.valorTotalEstimado||c.valorGlobal||0),
+    orgao: c.orgaoEntidade?.razaoSocial||c.orgaoSubrogado?.razaoSocial||'—',
+    modalidade: MOD_LABEL[c.modalidadeId||c.codigoModalidade] || '',
+    link: c.linkSistemaOrigem||`https://pncp.gov.br/app/editais?q=${encodeURIComponent(kw)}`,
+    controle: c.numeroControlePNCP || ''
+  }));
+  pncpData = { media, menor, maior, refs, total: validos.length };
+
+  content.innerHTML = `
+    <div class="pncp-resultado">
+      <div class="pncp-total-badge"><i class="fa-solid fa-database" style="color:var(--azul);font-size:11px;"></i><strong>${validos.length}</strong> contratação${validos.length!==1?'ões':''} no recorte consultado (últ. 12 meses)</div>
+      <div class="pncp-stats">
+        <div class="pncp-stat">
+          <div class="pncp-stat-val destaque">${fmtR(mediana)}</div>
+          <div class="pncp-stat-label">Mediana ★</div>
+        </div>
+        <div class="pncp-stat">
+          <div class="pncp-stat-val">${fmtR(media)}</div>
+          <div class="pncp-stat-label">Média</div>
+        </div>
+        <div class="pncp-stat" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:10px;color:var(--txt-muted);">Mín: <strong style="color:var(--preto);">${fmtR(menor)}</strong></span>
+          <span style="font-size:10px;color:var(--txt-muted);">Máx: <strong style="color:var(--preto);">${fmtR(maior)}</strong></span>
+          <button type="button" class="btn-pncp" onclick="usarMediaPNCP(${mediana})" title="Usa a mediana como valor estimado"><i class="fa-solid fa-arrow-right-to-bracket"></i> Usar mediana</button>
+        </div>
+      </div>
+      <div class="pncp-refs">
+        <strong style="font-size:11px;color:var(--preto);display:block;margin-bottom:5px;">Referências (clique para usar o valor da linha):</strong>
+        ${refs.map(r=>{
+          const rawObj = String(r.objeto||'—');
+          const rawOrg = String(r.orgao||'—');
+          const snObj = rawObj.length > 72 ? rawObj.slice(0,72)+'…' : rawObj;
+          const snOrg = rawOrg.length > 42 ? rawOrg.slice(0,42)+'…' : rawOrg;
+          const href = /^https?:\/\//i.test(String(r.link||'').trim())
+            ? String(r.link).trim().replace(/"/g,'')
+            : 'https://pncp.gov.br/app/editais?q='+encodeURIComponent(kw);
+          const vnum = Number(r.valor);
+          return `
+        <div class="pncp-ref-item">
+          <div class="pncp-ref-row">
+            <span class="pncp-ref-objeto" title="${escapeHtml(rawObj)}">
+              ${r.modalidade?`<span class="pncp-chip">${escapeHtml(r.modalidade)}</span>`:''}${escapeHtml(snObj)}
+            </span>
+            <span class="pncp-ref-val">${fmtR(r.valor)}</span>
+          </div>
+          <div class="pncp-ref-meta">
+            <span class="pncp-ref-orgao" title="${escapeHtml(rawOrg)}">${escapeHtml(snOrg)}</span>
+            <a href="${href}" target="_blank" rel="noopener" class="pncp-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> PNCP</a>
+            <button type="button" class="btn-pncp" style="margin-left:auto;" onclick="usarValorPNCP(${vnum})" title="Aplicar este valor ao campo Valor estimado">Usar valor</button>
+          </div>
+          ${r.controle?`<span style="font-size:9px;color:var(--txt-muted);font-family:JetBrains Mono,monospace;">Controle: ${escapeHtml(r.controle)}</span>`:''}
+        </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="pncp-aviso"><i class="fa-solid fa-triangle-exclamation"></i>Referência automática. Realize pesquisa formal conforme IN SEGES 65/2021.</div>
+  `;
+}
+
+function usarMediaPNCP(media) {
+  document.getElementById('f-valor').value = media.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  sugerirModal();
+  toast('Mediana do PNCP aplicada ao valor estimado.','success');
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   CATÁLOGO CATMAT / CATSER — APIs legadas compras.dados.gov.br (paralelo)
+   ══════════════════════════════════════════════════════════════════
+   Busca dual: materiais.json + servicos.json (legado; redirecionamentos podem
+   quebrar). Em file:// os proxies vêm antes do fetch direto. Fallback: API
+   dadosabertos — materiais via PDM (3_consultarPdmMaterial + itens por PDM);
+   serviços via páginas 6_consultarItemServico (filtro no cliente, ~3k itens).
+═══════════════════════════════════════════════════════════════════ */
+
+const CAT_LEGADO = {
+  material: 'https://compras.dados.gov.br/materiais/v1/materiais.json',
+  servico: 'https://compras.dados.gov.br/servicos/v1/servicos.json'
+};
+
+const CAT_DA_BASE = 'https://dadosabertos.compras.gov.br';
+const CAT_DA_PDM = `${CAT_DA_BASE}/modulo-material/3_consultarPdmMaterial`;
+const CAT_DA_ITEM_MAT = `${CAT_DA_BASE}/modulo-material/4_consultarItemMaterial`;
+const CAT_DA_ITEM_SVC = `${CAT_DA_BASE}/modulo-servico/6_consultarItemServico`;
+const CAT_DA_PAGE = 50;
+const CAT_DA_PDM_PAGES = 16;
+const CAT_DA_SVC_PAGES = 7;
+const CAT_DA_SVC_TAM = 500;
+
+const PNCP_ITENS_URL = 'https://pncp.gov.br/api/pncp/v1/consultas/itens';
+const PNCP_ITENS_PAGE_SIZE = 30;
+const DEBOUNCE_CATALOGO_MS = 400;
+
+function msgAjudaCorsCatalogo() {
+  return 'Se <code>file://</code> bloquear, use <strong>Live Server</strong> ou <code>python -m http.server</code>. '
+    + 'O código tenta <code>corsproxy.io</code> e <code>api.allorigins.win</code>. '
+    + 'Exemplo de proxy (uso público limitado / exige ativação): '
+    + '<a href="https://cors-anywhere.herokuapp.com/" target="_blank" rel="noopener">cors-anywhere.herokuapp.com</a>.';
+}
+
+function agendarCatBusca(texto) {
+  clearTimeout(catTimer);
+  const t = (texto || '').trim();
+  if (catItemSelecionado) {
+    const nomeAtual = catItemSelecionado.nome.toLowerCase();
+    const textoAtual = t.toLowerCase();
+    if (!nomeAtual.split(' ').some(w => w.length > 3 && textoAtual.includes(w))) {
+      limparCatSelecionado();
+    } else {
+      return;
+    }
+  }
+  if (t.length < 3) { fecharCatDropdown(); return; }
+  catTimer = setTimeout(() => executarCatBusca(t), DEBOUNCE_CATALOGO_MS);
+}
+
+async function catFetch(url) {
+  const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
+  const proxied = [CORS_PROXY + encodeURIComponent(url), ALL_ORIGINS_PROXY + encodeURIComponent(url)];
+  async function tryOnce(u) {
+    try {
+      const r = await fetch(u, { mode: 'cors' });
+      if (r.ok) return r;
+    } catch (_) {}
+    return null;
+  }
+  if (isFile) {
+    for (const pu of proxied) {
+      const r = await tryOnce(pu);
+      if (r) return r;
+    }
+    const d = await tryOnce(url);
+    if (d) return d;
+  } else {
+    const d = await tryOnce(url);
+    if (d) return d;
+    for (const pu of proxied) {
+      const r = await tryOnce(pu);
+      if (r) return r;
+    }
+  }
+  try {
+    return await fetch(url, { mode: 'cors' });
+  } catch (_) {
+    return new Response('', { ok: false, status: 599 });
+  }
+}
+
+function normalizarMateriaisCat(json) {
+  if (json.resultado && Array.isArray(json.resultado)) {
+    return json.resultado.map(m => ({
+      codigo: m.codigoItem || m.codigo || '',
+      nome: m.descricaoItem || m.descricao || m.nomeItem || '',
+      unidade: m.unidadeFornecimento || m.siglaUnidadeMedida || '',
+      tipo: 'MAT'
+    }));
+  }
+  const lista = json._embedded?.materiais || json.content || (Array.isArray(json) ? json : []);
+  return lista.map(m => ({
+    codigo: m.codigo || m.id || '',
+    nome: m.descricaoResumida || m.descricao || '',
+    unidade: m.unidadeFornecimentoCodigoDescricao || '',
+    tipo: 'MAT'
+  }));
+}
+
+function normalizarServicosCat(json) {
+  if (json.resultado && Array.isArray(json.resultado)) {
+    return json.resultado.map(s => ({
+      codigo: s.codigoServico ?? s.codigoItem ?? s.codigo ?? '',
+      nome: s.nomeServico ?? s.descricaoItem ?? s.descricao ?? s.nomeItem ?? '',
+      unidade: s.unidadeFornecimento || s.siglaUnidadeMedida || '',
+      tipo: 'SVC'
+    }));
+  }
+  const lista = json._embedded?.servicos || json.content || (Array.isArray(json) ? json : []);
+  return lista.map(s => ({
+    codigo: s.codigo || s.id || '',
+    nome: s.descricaoResumida || s.descricao || '',
+    unidade: s.unidadeFornecimentoCodigoDescricao || s.unidadeMedida || '',
+    tipo: 'SVC'
+  }));
+}
+
+async function catalogResponseToLista(r, normalizar) {
+  if (!r || !r.ok) throw new Error('HTTP ' + (r && r.status));
+  let json;
+  try {
+    json = await r.json();
+  } catch (e) {
+    throw new Error('Resposta não é JSON válido');
+  }
+  return normalizar(json);
+}
+
+function catNormBusca(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
+}
+
+function catTextoCorresponde(termo, alvo) {
+  const nt = catNormBusca(termo);
+  const na = catNormBusca(alvo);
+  const palavras = nt.split(/\s+/).filter(w => w.length >= 2);
+  if (!palavras.length) return na.includes(nt);
+  return palavras.every(p => na.includes(p));
+}
+
+/** PDMs cujo nome/grupo/classe contém o termo → itens CATMAT daquele PDM. */
+async function fetchMateriaisDadosAbertosPorPdm(termo, cap) {
+  const t = (termo || '').trim();
+  if (t.length < 2) return [];
+  const pageReqs = [];
+  for (let p = 1; p <= CAT_DA_PDM_PAGES; p++) {
+    const u = `${CAT_DA_PDM}?pagina=${p}&tamanhoPagina=${CAT_DA_PAGE}&statusPdm=true`;
+    pageReqs.push(
+      catFetch(u)
+        .then(async r => {
+          if (!r.ok) throw new Error('PDM ' + r.status);
+          const j = await r.json();
+          return Array.isArray(j.resultado) ? j.resultado : [];
+        })
+        .catch(() => [])
+    );
+  }
+  const pages = await Promise.all(pageReqs);
+  const pdms = [];
+  const seenPdm = new Set();
+  for (const rows of pages) {
+    for (const r of rows) {
+      const blob = [r.nomePdm, r.nomeGrupo, r.nomeClasse].filter(Boolean).join(' ');
+      if (!catTextoCorresponde(t, blob)) continue;
+      const k = `${r.codigoPdm}_${r.codigoGrupo}_${r.codigoClasse}`;
+      if (seenPdm.has(k)) continue;
+      seenPdm.add(k);
+      pdms.push(r);
+      if (pdms.length >= 8) break;
+    }
+    if (pdms.length >= 8) break;
+  }
+  const itemReqs = pdms.slice(0, 6).map(r => {
+    const u = `${CAT_DA_ITEM_MAT}?codigoPdm=${encodeURIComponent(r.codigoPdm)}&codigoGrupo=${encodeURIComponent(r.codigoGrupo)}&codigoClasse=${encodeURIComponent(r.codigoClasse)}&pagina=1&tamanhoPagina=${CAT_DA_PAGE}&statusItem=true`;
+    return catFetch(u).then(res => catalogResponseToLista(res, normalizarMateriaisCat)).catch(() => []);
+  });
+  const chunks = await Promise.all(itemReqs);
+  let out = [];
+  for (const c of chunks) out = out.concat(c);
+  out = out.filter(it => it.nome && catTextoCorresponde(t, it.nome));
+  return out.slice(0, cap);
+}
+
+/** ~3002 serviços em 7 páginas de 500; filtro por nome no cliente. */
+async function fetchServicosDadosAbertosFiltrado(termo, cap) {
+  const t = (termo || '').trim();
+  if (t.length < 2) return [];
+  const reqs = [];
+  for (let p = 1; p <= CAT_DA_SVC_PAGES; p++) {
+    const u = `${CAT_DA_ITEM_SVC}?pagina=${p}&tamanhoPagina=${CAT_DA_SVC_TAM}&statusServico=true`;
+    reqs.push(catFetch(u).then(r => catalogResponseToLista(r, normalizarServicosCat)).catch(() => []));
+  }
+  const chunks = await Promise.all(reqs);
+  let out = chunks.flat();
+  out = out.filter(it => it.nome && catTextoCorresponde(t, it.nome));
+  return out.slice(0, cap);
+}
+
+/** Legado em paralelo; se vazio, fallback Dados Abertos (PDM + serviços paginados). */
+async function fetchItensCatalogo(termo, opts) {
+  const limite = (opts && opts.limite) > 0 ? opts.limite : 12;
+  const urlMat = `${CAT_LEGADO.material}?descricao=${encodeURIComponent(termo)}`;
+  const urlSvc = `${CAT_LEGADO.servico}?descricao=${encodeURIComponent(termo)}`;
+
+  const [resMat, resSvc] = await Promise.allSettled([
+    catFetch(urlMat).then(r => catalogResponseToLista(r, normalizarMateriaisCat)),
+    catFetch(urlSvc).then(r => catalogResponseToLista(r, normalizarServicosCat))
+  ]);
+
+  let itens = [];
+  if (resMat.status === 'fulfilled') {
+    itens = itens.concat(resMat.value.slice(0, 8));
+  } else {
+    console.warn('Catálogo materiais (legado):', resMat.reason);
+  }
+  if (resSvc.status === 'fulfilled') {
+    itens = itens.concat(resSvc.value.slice(0, 8));
+  } else {
+    console.warn('Catálogo serviços (legado):', resSvc.reason);
+  }
+
+  if (!itens.length) {
+    const half = Math.max(limite, 8);
+    const [daMat, daSvc] = await Promise.allSettled([
+      fetchMateriaisDadosAbertosPorPdm(termo, half),
+      fetchServicosDadosAbertosFiltrado(termo, half)
+    ]);
+    if (daMat.status === 'fulfilled') itens = itens.concat(daMat.value);
+    else console.warn('Catálogo materiais (dadosabertos PDM):', daMat.reason);
+    if (daSvc.status === 'fulfilled') itens = itens.concat(daSvc.value);
+    else console.warn('Catálogo serviços (dadosabertos):', daSvc.reason);
+  }
+
+  return itens
+    .filter(it => it.codigo && String(it.codigo).trim())
+    .filter((it, i, a) => a.findIndex(x => String(x.codigo) === String(it.codigo)) === i)
+    .slice(0, limite);
+}
+
+async function executarCatBusca(termo) {
+  const dd = document.getElementById('cat-dropdown');
+  dd.style.display = 'block';
+  dd.innerHTML = '<div class="cat-loading"><i class="fa-solid fa-spinner"></i> Buscando no CATMAT/CATSER...</div>';
+
+  try {
+    const itens = await fetchItensCatalogo(termo, { limite: 12 });
+
+    if (!itens.length) {
+      dd.innerHTML = `<div class="cat-vazio">
+        <i class="fa-solid fa-circle-info"></i>
+        Nenhum resultado para <strong>"${escapeHtml(termo)}"</strong>.<br>
+        <small>${msgAjudaCorsCatalogo()}</small>
+      </div>`;
+      return;
+    }
+
+    dd.innerHTML = itens.map((it, idx) => `
+      <div class="cat-item" tabindex="0" data-idx="${idx}"
+           onclick="selecionarCatItem(${idx})"
+           onkeydown="if(event.key==='Enter')selecionarCatItem(${idx})">
+        <div class="cat-item-line">
+          <span class="cat-item-codigo">[${escapeHtml(String(it.codigo))}]</span>
+          <span class="cat-item-texto">${escapeHtml(it.nome)}</span>
+        </div>
+        <div style="font-size:9px;color:var(--txt-muted);margin-top:4px;padding-left:2px;">
+          <span class="cat-item-tipo ${it.tipo==='MAT'?'mat':'svc'}" style="font-weight:600;">${it.tipo==='MAT'?'CATMAT':'CATSER'}</span>
+          ${it.unidade ? ' · ' + escapeHtml(it.unidade) : ''}
+        </div>
+      </div>`).join('');
+
+    dd._catItens = itens;
+
+  } catch(e) {
+    console.warn('Catálogo busca erro geral:', e);
+    dd.innerHTML = `<div class="cat-vazio">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      Erro ao acessar o catálogo.<br>
+      <small>${escapeHtml(e.message||String(e))}</small><br>
+      <small>${msgAjudaCorsCatalogo()}</small>
+    </div>`;
+  }
+}
+
+function selecionarCatItem(idx) {
+  const dd = document.getElementById('cat-dropdown');
+  const itens = dd._catItens || [];
+  const item = itens[idx];
+  if (!item) return;
+
+  catItemSelecionado = item;
+  fecharCatDropdown();
+
+  const fObj = document.getElementById('f-objeto');
+  fObj.value = item.nome;
+  fObj.dataset.codigoCatalogo = String(item.codigo).trim();
+  fObj.dataset.tipoCatalogo = item.tipo || '';
+  agendarBuscaPNCP();
+
+  const selDiv = document.getElementById('cat-selecionado');
+  document.getElementById('cat-sel-nome').textContent = item.nome;
+  document.getElementById('cat-sel-cod').textContent =
+    `[${item.codigo}] — ${item.tipo === 'MAT' ? 'CATMAT' : 'CATSER'}${item.unidade ? ' · ' + item.unidade : ''}`;
+  selDiv.style.display = 'flex';
+
+  document.getElementById('btn-consultar-preco').style.display = 'none';
+
+  const grupoTextual = document.getElementById('grupo-busca-textual');
+  if (grupoTextual) grupoTextual.style.display = 'block';
+
+  const fTermo = document.getElementById('f-pncp-termo');
+  if (fTermo && !fTermo.value.trim()) fTermo.value = item.nome;
+
+  toast(`${item.tipo === 'MAT' ? 'CATMAT' : 'CATSER'} [${item.codigo}] — use "Consultar Média PNCP" ao lado do valor.`, 'success');
+}
+
+function fecharCatDropdown() {
+  const dd = document.getElementById('cat-dropdown');
+  dd.style.display = 'none';
+  dd.innerHTML = '';
+}
+
+function limparCatSelecionado() {
+  catItemSelecionado = null;
+  const fObj = document.getElementById('f-objeto');
+  if (fObj) {
+    delete fObj.dataset.codigoCatalogo;
+    delete fObj.dataset.tipoCatalogo;
+  }
+  document.getElementById('cat-selecionado').style.display = 'none';
+  document.getElementById('btn-consultar-preco').style.display = 'none';
+  const g = document.getElementById('grupo-busca-textual');
+  if (g) g.style.display = 'none';
+  const ft = document.getElementById('f-pncp-termo');
+  if (ft) ft.value = '';
+  fecharCatDropdown();
+  ocultarPncp();
+}
+
+function fecharIdeiaCatDropdown() {
+  const lista = document.getElementById('lista-sugestoes');
+  if (!lista) return;
+  lista.style.display = 'none';
+  lista.innerHTML = '';
+  delete lista._ideiaCatItens;
+}
+
+function agendarIdeiaCatBusca(texto) {
+  clearTimeout(ideiaCatTimer);
+  const t = (texto || '').trim();
+  if (ideiaCatItemSelecionado) {
+    const nomeAtual = ideiaCatItemSelecionado.nome.toLowerCase();
+    const textoAtual = t.toLowerCase();
+    if (!nomeAtual.split(' ').some(w => w.length > 3 && textoAtual.includes(w))) {
+      limparIdeiaCatSelecionado();
+    } else {
+      return;
+    }
+  }
+  if (t.length < 3) { fecharIdeiaCatDropdown(); return; }
+  ideiaCatTimer = setTimeout(() => executarIdeiaCatBusca(t), DEBOUNCE_CATALOGO_MS);
+}
+
+async function executarIdeiaCatBusca(termo) {
+  const lista = document.getElementById('lista-sugestoes');
+  lista.style.display = 'block';
+  lista.innerHTML = '<div class="cat-loading"><i class="fa-solid fa-spinner"></i> Buscando no CATMAT/CATSER...</div>';
+
+  try {
+    const itens = await fetchItensCatalogo(termo, { limite: 10 });
+    if (!itens.length) {
+      lista.innerHTML = `<div class="cat-vazio">
+        <i class="fa-solid fa-circle-info"></i>
+        Nenhum resultado para <strong>"${escapeHtml(termo)}"</strong>.<br>
+        <small>${msgAjudaCorsCatalogo()}</small>
+      </div>`;
+      return;
+    }
+    lista.innerHTML = itens.map((it, idx) => `
+      <div class="cat-item" tabindex="0" data-idx="${idx}"
+           onclick="selecionarIdeiaCatItem(${idx})"
+           onkeydown="if(event.key==='Enter')selecionarIdeiaCatItem(${idx})">
+        <div class="cat-item-line">
+          <span class="cat-item-codigo">[${escapeHtml(String(it.codigo))}]</span>
+          <span class="cat-item-texto">${escapeHtml(it.nome)}</span>
+        </div>
+        <div style="font-size:9px;color:var(--txt-muted);margin-top:4px;">
+          <span style="font-weight:600;">${it.tipo==='MAT'?'CATMAT':'CATSER'}</span>
+          ${it.unidade ? ' · ' + escapeHtml(it.unidade) : ''}
+        </div>
+      </div>`).join('');
+    lista._ideiaCatItens = itens;
+  } catch (e) {
+    console.warn('Ideia catálogo:', e);
+    lista.innerHTML = `<div class="cat-vazio">
+      <i class="fa-solid fa-triangle-exclamation"></i> Erro ao acessar o catálogo.<br>
+      <small>${escapeHtml(e.message || String(e))}</small><br>
+      <small>${msgAjudaCorsCatalogo()}</small>
+    </div>`;
+  }
+}
+
+function selecionarIdeiaCatItem(idx) {
+  const lista = document.getElementById('lista-sugestoes');
+  const itens = lista._ideiaCatItens || [];
+  const item = itens[idx];
+  if (!item) return;
+  ideiaCatItemSelecionado = item;
+  fecharIdeiaCatDropdown();
+  document.getElementById('i-titulo').value = item.nome;
+  const sel = document.getElementById('ideia-cat-selecionado');
+  document.getElementById('ideia-cat-sel-nome').textContent = item.nome;
+  document.getElementById('ideia-cat-sel-cod').textContent =
+    `[${item.codigo}] — ${item.tipo === 'MAT' ? 'CATMAT' : 'CATSER'}${item.unidade ? ' · ' + item.unidade : ''}`;
+  sel.style.display = 'flex';
+  toast(`${item.tipo === 'MAT' ? 'CATMAT' : 'CATSER'} ${item.codigo} vinculado à ideia.`, 'success');
+}
+
+function limparIdeiaCatSelecionado() {
+  ideiaCatItemSelecionado = null;
+  const sel = document.getElementById('ideia-cat-selecionado');
+  if (sel) sel.style.display = 'none';
+  fecharIdeiaCatDropdown();
+}
+
+// Fecha dropdowns de catálogo ao clicar fora
+document.addEventListener('click', function(e) {
+  const wrapMain = document.querySelector('.cat-wrap:not(.ideia-cat-wrap)');
+  if (wrapMain && !wrapMain.contains(e.target)) fecharCatDropdown();
+  const wrapIdeia = document.querySelector('.ideia-cat-wrap');
+  if (wrapIdeia && !wrapIdeia.contains(e.target)) fecharIdeiaCatDropdown();
+});
+
+/* ── Consulta PNCP por código CATMAT/CATSER ───────────────────────────── */
+
+const PNCP_ITENS_MAX_PAGES = 5;
+
+function obterCodigoCatalogoDoFormulario() {
+  const el = document.getElementById('f-objeto');
+  const ds = el && el.dataset ? el.dataset.codigoCatalogo : '';
+  if (ds && String(ds).trim()) return String(ds).trim();
+  if (catItemSelecionado && catItemSelecionado.codigo) return String(catItemSelecionado.codigo).trim();
+  return '';
+}
+
+function obterNomeCatalogoDoFormulario() {
+  if (catItemSelecionado && catItemSelecionado.nome) return catItemSelecionado.nome;
+  const el = document.getElementById('f-objeto');
+  return (el && el.value && el.value.trim()) ? el.value.trim() : '—';
+}
+
+async function carregarItensPNCPPorCodigo(codigo) {
+  const todosItens = [];
+  const tam = PNCP_ITENS_PAGE_SIZE;
+  for (let p = 1; p <= PNCP_ITENS_MAX_PAGES; p++) {
+    const url = `${PNCP_ITENS_URL}?pagina=${p}&tamanhoPagina=${tam}&codigoItemCatalogo=${encodeURIComponent(codigo)}`;
+    const r = await pncpFetch(url);
+    if (!r.ok) break;
+    let json;
+    try {
+      json = await r.json();
+    } catch (e) {
+      console.warn('PNCP JSON:', e);
+      break;
+    }
+    const chunk = json.data || (Array.isArray(json) ? json : []);
+    if (!Array.isArray(chunk) || !chunk.length) break;
+    todosItens.push(...chunk);
+    if (chunk.length < tam) break;
+  }
+  return todosItens;
+}
+
+function textoSituacaoPncpItem(it) {
+  const campos = [
+    it.situacaoCompraItemNome, it.situacaoItemNome, it.situacaoCompraItem, it.situacaoItem,
+    it.situacao, it.descricaoSituacaoCompraItem, it.situacaoCompraNome, it.nomeSituacaoCompraItem
+  ];
+  return campos.map(x => String(x || '').toLowerCase()).join(' ');
+}
+
+function itemPncpHomologadoOuValorHomologado(it) {
+  if (textoSituacaoPncpItem(it).includes('homolog')) return true;
+  if (+(it.valorUnitarioHomologado || 0) > 0) return true;
+  return false;
+}
+
+function precoUnitarioPncpItem(it) {
+  return +(it.valorUnitarioHomologado || it.valorUnitario || it.precoUnitario || 0);
+}
+
+async function executarConsultaPNCPPorCodigo() {
+  const codigo = obterCodigoCatalogoDoFormulario();
+  const nomeItem = obterNomeCatalogoDoFormulario();
+  if (!codigo) {
+    toast('Selecione um item no autocomplete do catálogo (CATMAT/CATSER) para obter o código.', 'error');
+    return;
+  }
+
+  const panel = document.getElementById('pncp-panel');
+  const content = document.getElementById('pncp-content');
+  panel.classList.add('visible');
+  content.innerHTML = '<div class="pncp-loading"><i class="fa-solid fa-spinner"></i>Buscando preços pelo código ' + escapeHtml(String(codigo)) + ' no PNCP...</div>';
+
+  const btnPreco = document.getElementById('btn-consultar-preco');
+  const btnMedia = document.getElementById('btn-consultar-media-pncp');
+  if (btnPreco) btnPreco.disabled = true;
+  if (btnMedia) btnMedia.disabled = true;
+
+  try {
+    const todosItens = await carregarItensPNCPPorCodigo(codigo);
+
+    if (!todosItens.length) {
+      content.innerHTML = `<div class="pncp-semresult">
+        <i class="fa-solid fa-circle-info"></i>
+        Nenhum resultado no PNCP para o código <strong>${escapeHtml(String(codigo))}</strong>.<br>
+        <small>Tente busca textual ou <a href="https://pncp.gov.br" target="_blank" style="color:var(--azul)">pncp.gov.br</a>. Se falhar por CORS: Live Server ou proxy (corsproxy.io, allorigins, exemplo cors-anywhere.herokuapp.com).</small>
+      </div>`;
+      return;
+    }
+
+    renderPrecosCodigoCat(todosItens, codigo, nomeItem);
+  } catch (e) {
+    console.warn('Erro preço por código:', e);
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-triangle-exclamation"></i>${msgErroPNCP(e)}</div>`;
+  } finally {
+    if (btnPreco) btnPreco.disabled = false;
+    if (btnMedia) btnMedia.disabled = false;
+  }
+}
+
+async function consultarPrecoPorCodigo() {
+  await executarConsultaPNCPPorCodigo();
+}
+
+async function consultarMediaPNCP() {
+  await executarConsultaPNCPPorCodigo();
+}
+
+function renderPrecosCodigoCat(itens, codigo, nomeItem) {
+  const content = document.getElementById('pncp-content');
+
+  const candidatosHomComPreco = itens
+    .filter(itemPncpHomologadoOuValorHomologado)
+    .filter(it => precoUnitarioPncpItem(it) > 0);
+  let avisoHomolog = '';
+  let validos = candidatosHomComPreco;
+  let usouFallbackSemHomolog = false;
+
+  if (!validos.length) {
+    validos = itens.filter(it => precoUnitarioPncpItem(it) > 0);
+    if (validos.length) usouFallbackSemHomolog = true;
+  }
+
+  if (usouFallbackSemHomolog) {
+    avisoHomolog = '<div class="pncp-aviso" style="margin-bottom:8px;border-radius:var(--radius);"><i class="fa-solid fa-circle-info"></i>Nenhum campo de situação indica homologação no JSON retornado; são usados todos os registros com preço unitário maior que zero.</div>';
+  }
+
+  if (!validos.length) {
+    content.innerHTML = `<div class="pncp-semresult"><i class="fa-solid fa-circle-info"></i>Sem preços unitários disponíveis para este código. <a href="https://pncp.gov.br" target="_blank" style="color:var(--azul)">Ver no portal →</a></div>`;
+    return;
+  }
+
+  let valores = validos.map(precoUnitarioPncpItem).sort((a, b) => a - b);
+  let valoresSanitizados = valores;
+  if (valores.length > 4) {
+    valoresSanitizados = valores.slice(1, -1);
+  }
+
+  const mediana = (() => {
+    const s = [...valoresSanitizados].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  })();
+  const media = valoresSanitizados.reduce((a, b) => a + b, 0) / valoresSanitizados.length;
+  const menor = Math.min(...valoresSanitizados);
+  const maior = Math.max(...valoresSanitizados);
+
+  const refs = validos.slice(0, 8).map(it => ({
+    objeto: it.descricao || it.descricaoItem || nomeItem || '—',
+    valor: precoUnitarioPncpItem(it),
+    orgao: it.nomeOrgao || it.razaoSocialFornecedor || it.orgaoEntidade?.razaoSocial || '—',
+    unidade: it.unidadeFornecimento || it.unidadeMedida || '',
+    link: it.linkSistemaOrigem || `https://pncp.gov.br/app/editais?q=${encodeURIComponent(codigo)}`
+  }));
+
+  pncpData = { media: mediana, menor, maior, refs, total: validos.length, codigoCat: codigo };
+
+  const labelHomolog = !usouFallbackSemHomolog && candidatosHomComPreco.length
+    ? ' (prioridade: homologados / valor homologado)'
+    : '';
+
+  content.innerHTML = avisoHomolog + `
+    <div class="pncp-resultado">
+      <div class="pncp-total-badge">
+        <i class="fa-solid fa-barcode" style="color:var(--azul);font-size:11px;"></i>
+        <strong>${validos.length}</strong> registro(s) com preço${labelHomolog} — código <code style="font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--azul-bg);padding:1px 4px;border-radius:3px;">${escapeHtml(String(codigo))}</code>
+        ${valores.length > 4 ? `<span style="font-size:10px;color:var(--txt-muted);">· extremos removidos p/ mediana</span>` : ''}
+      </div>
+      <div class="pncp-stats">
+        <div class="pncp-stat">
+          <div class="pncp-stat-val destaque">${fmtR(mediana)}</div>
+          <div class="pncp-stat-label">Mediana ★</div>
+        </div>
+        <div class="pncp-stat">
+          <div class="pncp-stat-val">${fmtR(media)}</div>
+          <div class="pncp-stat-label">Média</div>
+        </div>
+        <div class="pncp-stat" style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:10px;color:var(--txt-muted);">Mín: <strong style="color:var(--preto);">${fmtR(menor)}</strong></span>
+          <span style="font-size:10px;color:var(--txt-muted);">Máx: <strong style="color:var(--preto);">${fmtR(maior)}</strong></span>
+          <button type="button" class="btn-pncp" onclick="usarMediaPNCP(${mediana})" title="Aplicar mediana ao valor estimado">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Usar mediana
+          </button>
+        </div>
+      </div>
+      <div class="pncp-refs">
+        <strong style="font-size:11px;color:var(--preto);display:block;margin-bottom:5px;">Referências (unitário):</strong>
+        ${refs.map(r => {
+          const rawObj = String(r.objeto || '—');
+          const rawOrg = String(r.orgao || '—');
+          const snObj = rawObj.length > 65 ? rawObj.slice(0, 65) + '…' : rawObj;
+          const snOrg = rawOrg.length > 40 ? rawOrg.slice(0, 40) + '…' : rawOrg;
+          const href = /^https?:\/\//i.test(String(r.link || '').trim()) ? String(r.link).trim() : 'https://pncp.gov.br';
+          const vnum = Number(r.valor);
+          return `
+        <div class="pncp-ref-item">
+          <div class="pncp-ref-row">
+            <span class="pncp-ref-objeto" title="${escapeHtml(rawObj)}">
+              ${r.unidade ? `<span class="pncp-chip">${escapeHtml(r.unidade)}</span>` : ''}${escapeHtml(snObj)}
+            </span>
+            <span class="pncp-ref-val">${fmtR(r.valor)}</span>
+          </div>
+          <div class="pncp-ref-meta">
+            <span class="pncp-ref-orgao" title="${escapeHtml(rawOrg)}">${escapeHtml(snOrg)}</span>
+            <a href="${href}" target="_blank" rel="noopener" class="pncp-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> PNCP</a>
+            <button type="button" class="btn-pncp" style="margin-left:auto;" onclick="usarValorPNCP(${vnum})" title="Aplicar este preço unitário">Usar valor</button>
+          </div>
+        </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="pncp-aviso"><i class="fa-solid fa-triangle-exclamation"></i>Referência a partir do PNCP. Realize pesquisa formal conforme IN SEGES 65/2021.</div>
+  `;
+}
+
+function usarValorPNCP(valor) {
+  const v = +valor;
+  if (!v || v <= 0) return;
+  document.getElementById('f-valor').value = v.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  sugerirModal();
+  toast('Valor da referência aplicado ao campo.','success');
+}
+
+function aplicarReferenciaManualPNCP() {
+  const valStr = document.getElementById('f-pncp-manual-valor').value;
+  const v = parseMoeda(valStr);
+  if (!v || v <= 0) {
+    toast('Informe um valor válido (R$) na referência manual.','error');
+    return;
+  }
+  const nota = (document.getElementById('f-pncp-manual-nota').value || '').trim();
+  document.getElementById('f-valor').value = v.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  sugerirModal();
+  const panel = document.getElementById('pncp-panel');
+  const content = document.getElementById('pncp-content');
+  panel.classList.add('visible');
+  const linkPn = nota.startsWith('http') ? nota : 'https://pncp.gov.br/app/editais';
+  pncpData = {
+    media: v,
+    menor: v,
+    maior: v,
+    total: 1,
+    refs: [{
+      objeto: 'Referência informada manualmente',
+      valor: v,
+      orgao: nota || '—',
+      modalidade: '',
+      link: linkPn,
+      controle: nota && !nota.startsWith('http') ? nota : ''
+    }]
+  };
+  content.innerHTML = `
+    <div class="pncp-resultado">
+      <div class="pncp-total-badge"><i class="fa-solid fa-pen-to-square" style="color:var(--azul);"></i> Referência manual registrada para esta demanda</div>
+      <div class="pncp-stats">
+        <div class="pncp-stat" style="grid-column:1/-1;">
+          <div class="pncp-stat-val destaque">${fmtR(v)}</div>
+          <div class="pncp-stat-label">Valor aplicado</div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--txt-muted);margin-top:8px;">${nota ? 'Obs.: ' + nota.replace(/</g,'') : 'Nenhum link/código adicional.'}</p>
+    </div>`;
+  toast('Valor de referência manual aplicado.','success');
+}
+
+/* ── UTILIDADES ──────────────────────────── */
+function fmtMoeda(el) {
+  let v = el.value.replace(/\D/g,'');
+  v = (parseInt(v||'0')/100).toFixed(2);
+  el.value = parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2});
+}
+function parseMoeda(s){if(!s)return 0;return parseFloat(s.replace(/\./g,'').replace(',','.'))||0;}
+function fmtR(v){return 'R$\u00A0'+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function sugerirModal() {
+  const v = parseMoeda(document.getElementById('f-valor').value);
+  if (!v) return;
+  let s = v<=17600?'dispensaPequeno':v<=1500000?'pregao':'concorrencia';
+  document.querySelectorAll('.mod-card').forEach(c=>{
+    c.classList.remove('sel');
+    if(c.querySelector('input').value===s){c.classList.add('sel');c.querySelector('input').checked=true;}
+  });
+}
+function selMod(el){document.querySelectorAll('.mod-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function selPill(el,v){document.querySelectorAll('#pills .pill').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');prio=v;}
+
+/* ── REGISTRAR ───────────────────────────── */
+async function registrar() {
+  const obj = document.getElementById('f-objeto').value.trim();
+  const uni = document.getElementById('f-unidade').value;
+  const res = document.getElementById('f-resp').value.trim();
+  const dat = document.getElementById('f-data').value;
+  const val = document.getElementById('f-valor').value;
+  const jus = document.getElementById('f-just').value.trim();
+  if (!obj||!uni||!res||!dat||!val||!jus){toast('Preencha todos os campos obrigatórios.','error');return;}
+
+  const mod = document.querySelector('.mod-card.sel input');
+  const demanda = {
+    id: Date.now(), tipo:'demanda', objeto:obj, unidade:uni,
+    setor: document.getElementById('f-setor').value.trim(),
+    responsavel: res,
+    cargo: document.getElementById('f-cargo').value.trim(),
+    matricula: document.getElementById('f-matricula').value.trim(),
+    data: dat, dataCriacao: new Date().toISOString(),
+    valor: parseMoeda(val), modalidade: mod?.value||'indefinida',
+    natureza: document.getElementById('f-nat').value,
+    categoria: document.getElementById('f-cat').value,
+    prioridade: prio,
+    justificativa: jus,
+    obs: document.getElementById('f-obs').value,
+    status: 'Aguardando análise',
+    pncpMedia: pncpData?.media||0,
+    pncpRefs: pncpData?.refs||[],
+    catCodigo: catItemSelecionado ? String(catItemSelecionado.codigo).trim() : '',
+    catTipo: catItemSelecionado ? (catItemSelecionado.tipo || '') : '',
+    catUnidade: catItemSelecionado ? (catItemSelecionado.unidade || '') : ''
+  };
+
+  demandas.unshift(demanda);
+  salvarLocal();
+  renderLista(); atualizarMetricas();
+  await enviarSheets(demanda);
+  limparForm();
+  toast(`Demanda registrada! ${appsScriptUrl?'Salva no Google Sheets ✓':'Salva localmente.'}`, 'success');
+}
+
+function limparForm() {
+  ['f-objeto','f-resp','f-cargo','f-matricula','f-setor','f-just','f-obs','f-pncp-termo','f-pncp-manual-valor','f-pncp-manual-nota'].forEach(i=>document.getElementById(i).value='');
+  ['f-unidade','f-nat','f-cat'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('f-valor').value='';
+  document.getElementById('f-data').value='';
+  document.querySelectorAll('.mod-card').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('#pills .pill').forEach(p=>p.classList.remove('sel'));
+  prio='media'; pncpData=null; ocultarPncp(); limparCatSelecionado();
+}
+
+/* ── IDEIA ───────────────────────────────── */
+function abrirModal(id){document.getElementById(id).classList.add('open');}
+function abrirIdeia(){ limparIdeiaCatSelecionado(); abrirModal('modal-ideia'); }
+function fecharModal(id){
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-ideia') limparIdeiaCatSelecionado();
+}
+
+async function salvarIdeia() {
+  const tit = document.getElementById('i-titulo').value.trim();
+  const desc = document.getElementById('i-desc').value.trim();
+  if (!tit||!desc){toast('Preencha título e descrição.','error');return;}
+  const ideia = {
+    id: Date.now(), tipo:'ideia', objeto:tit, justificativa:desc,
+    unidade: document.getElementById('i-area').value,
+    responsavel: document.getElementById('i-prop').value||'Anônimo',
+    prioridade:'media', dataCriacao: new Date().toISOString(),
+    valor:0, status:'Ideia recebida', modalidade:'—', categoria:'Ideia',
+    catCodigo: ideiaCatItemSelecionado ? String(ideiaCatItemSelecionado.codigo).trim() : '',
+    catTipo: ideiaCatItemSelecionado ? (ideiaCatItemSelecionado.tipo || '') : '',
+    catUnidade: ideiaCatItemSelecionado ? (ideiaCatItemSelecionado.unidade || '') : ''
+  };
+  demandas.unshift(ideia);
+  salvarLocal(); renderLista(); atualizarMetricas();
+  await enviarSheets(ideia);
+  fecharModal('modal-ideia');
+  document.getElementById('i-titulo').value='';
+  document.getElementById('i-desc').value='';
+  document.getElementById('i-prop').value='';
+  toast('Ideia registrada! Obrigado.','success');
+}
+
+/* ── RENDER LISTA ────────────────────────── */
+function renderLista() {
+  const cont = document.getElementById('lista');
+  const busca = document.getElementById('busca').value.toLowerCase();
+  const lista = demandas.filter(d => {
+    const mF = filtro==='todos'||(filtro==='ideia'?d.tipo==='ideia':d.prioridade===filtro);
+    const mB = !busca||d.objeto?.toLowerCase().includes(busca)
+      ||(d.unidade||'').toLowerCase().includes(busca)
+      ||(d.setor||'').toLowerCase().includes(busca)
+      ||(d.responsavel||'').toLowerCase().includes(busca)
+      ||(d.cargo||'').toLowerCase().includes(busca)
+      ||(d.matricula||'').toLowerCase().includes(busca)
+      ||String(d.catCodigo||'').toLowerCase().includes(busca);
+    return mF && mB;
+  });
+  document.getElementById('num-dem').textContent = lista.length;
+  if (!lista.length) {
+    cont.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><strong>${demandas.length?'Nenhum resultado':'Nenhuma demanda registrada'}</strong><p>${demandas.length?'Ajuste filtros ou busca.':'Use o formulário ao lado.'}</p></div>`;
+    return;
+  }
+  const modNome = {dispensaPequeno:'Dispensa',pregao:'Pregão',concorrencia:'Concorrência',inexigibilidade:'Inexigibilidade','—':'—',indefinida:'A definir'};
+  const prioLabel = {urgente:'🔴 Urgente',alta:'🟠 Alta',media:'🟡 Média',baixa:'🟢 Baixa'};
+  cont.innerHTML = lista.map(d => {
+    const dt = d.dataCriacao ? new Date(d.dataCriacao).toLocaleDateString('pt-BR') : '—';
+    const temPncp = d.pncpMedia && d.pncpMedia > 0;
+    const temCat = d.catCodigo && String(d.catCodigo).trim();
+    const uniSet = [d.unidade, d.setor].filter(Boolean).join(' — ');
+    return `
+    <div class="demanda-item">
+      <div class="dem-head" onclick="toggle(${d.id})">
+        <div class="dem-info">
+          <div class="dem-titulo">${d.tipo==='ideia'?'💡 ':''}${d.objeto}</div>
+          <div class="dem-meta">
+            <span class="tag tag-${d.prioridade}">${prioLabel[d.prioridade]||d.prioridade}</span>
+            ${d.tipo==='ideia'?'<span class="tag tag-ideia">Ideia</span>':`<span class="tag tag-mod">${modNome[d.modalidade]||d.modalidade}</span>`}
+            <span class="tag tag-status">${d.status}</span>
+            ${temPncp?`<span class="tag tag-sheets" title="Preço de referência PNCP disponível">📊 PNCP</span>`:''}
+            ${temCat?`<span class="tag tag-mod" title="Item do catálogo CATMAT/CATSER">📋 ${escapeHtml(String(d.catCodigo))}</span>`:''}
+            <span style="font-size:11px;color:#aaa;">${dt}${uniSet?` · ${uniSet}`:''}</span>
+          </div>
+        </div>
+        ${d.valor?`<div class="dem-valor">${fmtR(d.valor)}</div>`:''}
+        <i class="fa-solid fa-chevron-down dem-chev" id="chev-${d.id}"></i>
+      </div>
+      <div class="dem-det" id="det-${d.id}">
+        <div class="det-grid">
+          <div class="det-item"><label>Responsável</label><span>${d.responsavel||'—'}</span></div>
+          <div class="det-item"><label>Unidade</label><span>${d.unidade||'—'}</span></div>
+          <div class="det-item"><label>Setor</label><span>${d.setor||'—'}</span></div>
+          <div class="det-item"><label>Cargo</label><span>${d.cargo||'—'}</span></div>
+          <div class="det-item"><label>Matrícula</label><span>${d.matricula!=null&&d.matricula!==''?d.matricula:'—'}</span></div>
+          <div class="det-item"><label>Categoria</label><span>${d.categoria||'—'}</span></div>
+          <div class="det-item"><label>Necessidade até</label><span>${d.data?new Date(d.data+'T00:00:00').toLocaleDateString('pt-BR'):'—'}</span></div>
+          ${d.natureza?`<div class="det-item"><label>Natureza</label><span>${d.natureza}</span></div>`:''}
+          ${temCat?`<div class="det-item" style="grid-column:1/-1;"><label>CATMAT / CATSER</label><span><strong>${escapeHtml(String(d.catCodigo))}</strong> — ${d.catTipo==='SVC'?'Serviço (CATSER)':'Material (CATMAT)'}${d.catUnidade?` · ${escapeHtml(String(d.catUnidade))}`:''}</span></div>`:''}
+        </div>
+        <div class="det-desc">${d.justificativa||''}${d.obs?`<br><br><strong style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;">Obs:</strong><br>${d.obs}`:''}</div>
+        ${temPncp?`<div class="det-pncp-ref"><strong>📊 Referência PNCP (pesquisa automática):</strong>Média encontrada no Portal: <strong>${fmtR(d.pncpMedia)}</strong></div>`:''}
+        <div class="det-actions">
+          <select onchange="mudarStatus(${d.id},this.value)" style="font-size:12px;padding:5px 8px;width:auto;">
+            ${['Aguardando análise','Em elaboração de ETP','Em elaboração de TR','Aguardando aprovação','Em licitação','Contratado','Cancelado'].map(s=>`<option${s===d.status?' selected':''}>${s}</option>`).join('')}
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="excluir(${d.id})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id) {
+  document.getElementById('det-'+id)?.classList.toggle('open');
+  document.getElementById('chev-'+id)?.classList.toggle('open');
+}
+
+function mudarStatus(id,s){const d=demandas.find(x=>x.id===id);if(d){d.status=s;salvarLocal();renderLista();}}
+function excluir(id){if(!confirm('Confirmar exclusão?'))return;demandas=demandas.filter(d=>d.id!==id);salvarLocal();renderLista();atualizarMetricas();toast('Demanda excluída.','success');}
+function setFiltro(btn,v){document.querySelectorAll('.filtro-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filtro=v;renderLista();}
+
+function atualizarMetricas() {
+  document.getElementById('m-tot').textContent=demandas.filter(d=>d.tipo!=='ideia').length;
+  document.getElementById('m-urg').textContent=demandas.filter(d=>d.prioridade==='urgente').length;
+  const tot=demandas.reduce((s,d)=>s+(d.valor||0),0);
+  document.getElementById('m-val').textContent=tot>=1000000?'R$'+(tot/1000000).toFixed(1)+'M':tot>=1000?'R$'+(tot/1000).toFixed(0)+'K':'R$'+tot.toFixed(0);
+  document.getElementById('m-ide').textContent=demandas.filter(d=>d.tipo==='ideia').length;
+}
+
+function salvarLocal(){localStorage.setItem('sigcomp_v2',JSON.stringify(demandas));}
+
+function exportCSV() {
+  if (!demandas.length){toast('Nenhuma demanda para exportar.','error');return;}
+  const cols=['ID','Tipo','Objeto','Unidade','Setor','Responsavel','Cargo','Matricula','Prioridade','Valor','Modalidade','Status','DataCriacao','Justificativa','Observacoes','PNCPMedia','PNCPRefs','CatCodigo','CatTipo','CatUnidade'];
+  const rows=demandas.map(d=>[d.id,d.tipo,`"${d.objeto}"`,`"${d.unidade||''}"`,`"${d.setor||''}"`,`"${d.responsavel||''}"`,`"${d.cargo||''}"`,`"${d.matricula||''}"`,d.prioridade,d.valor,d.modalidade,`"${d.status}"`,d.dataCriacao?.slice(0,10),`"${(d.justificativa||'').replace(/"/g,'""')}"`,`"${(d.obs||'').replace(/"/g,'""')}"`,d.pncpMedia||0,`"${typeof d.pncpRefs==='string'?d.pncpRefs:JSON.stringify(d.pncpRefs||[]).replace(/"/g,'""')}"`,`"${String(d.catCodigo||'').replace(/"/g,'""')}"`,`"${String(d.catTipo||'').replace(/"/g,'""')}"`,`"${String(d.catUnidade||'').replace(/"/g,'""')}"`].join(';'));
+  const blob=new Blob(['\uFEFF'+[cols.join(';'),...rows].join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='sigcomp_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('Exportado com sucesso!','success');
+}
+
+function toast(msg,type='success'){
+  const el=document.createElement('div');
+  const icons={success:'check-circle',error:'exclamation-circle',info:'circle-info'};
+  el.className='toast '+type;
+  el.innerHTML=`<i class="fa-solid fa-${icons[type]||'circle-info'}"></i>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),4500);
+}
+
+document.getElementById('modal-ideia').addEventListener('click',function(e){if(e.target===this)fecharModal('modal-ideia');});
+document.getElementById('modal-tutorial').addEventListener('click',function(e){if(e.target===this)fecharModal('modal-tutorial');});
+
+// INIT
+carregarUnidadesCustom();
+if (appsScriptUrl) {
+  document.getElementById('apps-script-url').value = appsScriptUrl;
+  atualizarStatusSheets(true);
+  document.getElementById('btn-reload').style.display = '';
+}
+renderLista(); atualizarMetricas();
+</script>
+</body>
+</html>
